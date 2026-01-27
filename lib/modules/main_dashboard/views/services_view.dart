@@ -26,25 +26,23 @@ class ServicesView extends GetView<DashboardController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Service Inventory',
+                        'serviceInventory'.tr,
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       SizedBox(height: 8),
-                      Obx(
-                        () => Text(
-                          'Manage and track all vehicle services provided by your station. You currently have ${controller.services.where((s) => s.isActive).length} active service types.',
-                          style: TextStyle(color: Colors.grey[600]),
-                        ),
+                      Text(
+                        '${'manageTrackServices'.tr} ${controller.services.where((s) => s.isActive).length} ${'activeServiceTypes'.tr}.',
+                        style: TextStyle(color: Colors.grey[600]),
                       ),
                     ],
                   ),
                   ElevatedButton.icon(
                     onPressed: () => _showAddServiceDialog(context),
                     icon: Icon(Icons.add),
-                    label: Text('Add New Service'),
+                    label: Text('addNewService'.tr),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       foregroundColor: Colors.white,
@@ -65,8 +63,7 @@ class ServicesView extends GetView<DashboardController> {
                       onChanged: (val) =>
                           controller.serviceSearchQuery.value = val,
                       decoration: InputDecoration(
-                        hintText:
-                            'Search by service name, category or sub-service...',
+                        hintText: 'searchServicePlaceholder'.tr,
                         prefixIcon: Icon(Icons.search, color: Colors.grey),
                         filled: true,
                         fillColor: Colors.grey[100],
@@ -88,24 +85,28 @@ class ServicesView extends GetView<DashboardController> {
                     child: Row(
                       children: [
                         Text(
-                          'Status:',
+                          '${'status'.tr}:',
                           style: TextStyle(color: Colors.grey[700]),
                         ),
                         SizedBox(width: 8),
-                        Obx(
-                          () => DropdownButton<String>(
-                            value: 'All',
-                            underline: SizedBox(),
-                            items: ['All', 'Active', 'Inactive']
-                                .map(
-                                  (e) => DropdownMenuItem(
-                                    value: e,
-                                    child: Text(e),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (val) {},
-                          ),
+                        DropdownButton<String>(
+                          value: 'All',
+                          underline: SizedBox(),
+                          items: [
+                            DropdownMenuItem(
+                              value: 'All',
+                              child: Text('all'.tr),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Active',
+                              child: Text('activeTag'.tr),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Inactive',
+                              child: Text('inactive'.tr),
+                            ),
+                          ],
+                          onChanged: (val) {},
                         ),
                       ],
                     ),
@@ -114,7 +115,7 @@ class ServicesView extends GetView<DashboardController> {
                   OutlinedButton.icon(
                     onPressed: () {},
                     icon: Icon(Icons.filter_list),
-                    label: Text('More Filters'),
+                    label: Text('moreFilters'.tr),
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(
                         horizontal: 16,
@@ -133,22 +134,22 @@ class ServicesView extends GetView<DashboardController> {
           padding: EdgeInsets.symmetric(horizontal: 30),
           child: Obx(() {
             final categories = [
-              'All Services',
-              'Engine & Transmission',
-              'Tires & Brakes',
-              'HVAC Systems',
-              'Body & Detailing',
+              'allServices',
+              'engineTransmission',
+              'tiresBrakes',
+              'hvacSystems',
+              'bodyDetailing',
             ];
             return Wrap(
               spacing: 8,
               children: categories.map((category) {
                 final isSelected =
-                    controller.selectedCategory.value == category;
+                    controller.selectedCategory.value == category.tr;
                 return ChoiceChip(
-                  label: Text(category),
+                  label: Text(category.tr),
                   selected: isSelected,
                   onSelected: (selected) {
-                    controller.selectedCategory.value = category;
+                    controller.selectedCategory.value = category.tr;
                   },
                   backgroundColor: Colors.grey[200],
                   selectedColor: Colors.blue,
@@ -170,9 +171,23 @@ class ServicesView extends GetView<DashboardController> {
         Expanded(
           child: Obx(() {
             var filteredServices = controller.services.where((service) {
-              final matchesCategory =
-                  controller.selectedCategory.value == 'All Services' ||
-                  service.category == controller.selectedCategory.value;
+              // Match category - convert translated value back to English for comparison
+              String currentCategory = controller.selectedCategory.value;
+              bool matchesCategory = currentCategory == 'allServices'.tr;
+
+              if (!matchesCategory) {
+                // Map translated category back to service category
+                if (currentCategory == 'engineTransmission'.tr) {
+                  matchesCategory = service.category == 'Engine & Transmission';
+                } else if (currentCategory == 'tiresBrakes'.tr) {
+                  matchesCategory = service.category == 'Tires & Brakes';
+                } else if (currentCategory == 'hvacSystems'.tr) {
+                  matchesCategory = service.category == 'HVAC Systems';
+                } else if (currentCategory == 'bodyDetailing'.tr) {
+                  matchesCategory = service.category == 'Body & Detailing';
+                }
+              }
+
               final matchesSearch =
                   controller.serviceSearchQuery.value.isEmpty ||
                   service.nameEn.toLowerCase().contains(
@@ -238,7 +253,7 @@ class ServicesView extends GetView<DashboardController> {
               ),
               Positioned(
                 top: 12,
-                right: 12,
+                left: 12,
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
@@ -246,7 +261,7 @@ class ServicesView extends GetView<DashboardController> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    isActive ? 'ACTIVE' : 'INACTIVE',
+                    isActive ? 'activeTag'.tr : 'inactive'.tr,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 10,
@@ -256,8 +271,8 @@ class ServicesView extends GetView<DashboardController> {
                 ),
               ),
               Positioned(
-                top: 12,
-                right: 12,
+                top: 8,
+                right: 8,
                 child: PopupMenuButton<String>(
                   icon: Icon(Icons.more_vert, color: Colors.white),
                   onSelected: (value) {
@@ -268,8 +283,8 @@ class ServicesView extends GetView<DashboardController> {
                     }
                   },
                   itemBuilder: (context) => [
-                    PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    PopupMenuItem(value: 'edit', child: Text('edit'.tr)),
+                    PopupMenuItem(value: 'delete', child: Text('delete'.tr)),
                   ],
                 ),
               ),
@@ -289,7 +304,7 @@ class ServicesView extends GetView<DashboardController> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '${service.subServices.length} sub-service${service.subServices.length != 1 ? 's' : ''} included',
+                  '${service.subServices.length} ${service.subServices.length != 1 ? 'subServicesIncluded'.tr : 'subServiceIncluded'.tr}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
                 SizedBox(height: 12),
@@ -394,7 +409,7 @@ class ServicesView extends GetView<DashboardController> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Add New Service',
+                      'addNewService'.tr,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -409,14 +424,14 @@ class ServicesView extends GetView<DashboardController> {
                 SizedBox(height: 24),
 
                 Text(
-                  'Service Name (English)',
+                  'serviceNameEnglish'.tr,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 8),
                 TextField(
                   controller: nameEnController,
                   decoration: InputDecoration(
-                    hintText: 'Enter service name in English',
+                    hintText: 'enterServiceNameEnglish'.tr,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -429,14 +444,14 @@ class ServicesView extends GetView<DashboardController> {
                 SizedBox(height: 16),
 
                 Text(
-                  'Service Name (Arabic)',
+                  'serviceNameArabic'.tr,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 8),
                 TextField(
                   controller: nameArController,
                   decoration: InputDecoration(
-                    hintText: 'أدخل اسم الخدمة بالعربية',
+                    hintText: 'enterServiceNameArabic'.tr,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -448,7 +463,10 @@ class ServicesView extends GetView<DashboardController> {
                 ),
                 SizedBox(height: 16),
 
-                Text('Category', style: TextStyle(fontWeight: FontWeight.w500)),
+                Text(
+                  'category'.tr,
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
                 SizedBox(height: 8),
                 Obx(
                   () => DropdownButtonFormField<String>(
@@ -485,7 +503,7 @@ class ServicesView extends GetView<DashboardController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Price (\$)',
+                            'price'.tr,
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                           SizedBox(height: 8),
@@ -493,7 +511,7 @@ class ServicesView extends GetView<DashboardController> {
                             controller: priceController,
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
-                              hintText: '0.00',
+                              hintText: 'priceHint'.tr,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -512,14 +530,14 @@ class ServicesView extends GetView<DashboardController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Location',
+                            'location'.tr,
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                           SizedBox(height: 8),
                           TextField(
                             controller: locationController,
                             decoration: InputDecoration(
-                              hintText: 'Bay 1',
+                              hintText: 'locationHint'.tr,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -541,7 +559,7 @@ class ServicesView extends GetView<DashboardController> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Active Status',
+                        'activeStatus'.tr,
                         style: TextStyle(fontWeight: FontWeight.w500),
                       ),
                       Switch(
@@ -555,7 +573,7 @@ class ServicesView extends GetView<DashboardController> {
                 SizedBox(height: 16),
 
                 Text(
-                  'Service Image',
+                  'serviceImage'.tr,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 8),
@@ -582,7 +600,7 @@ class ServicesView extends GetView<DashboardController> {
                               selectedImagePath.value = image.path;
                           },
                           icon: Icon(Icons.refresh),
-                          label: Text('Change Image'),
+                          label: Text('changeImage'.tr),
                         ),
                       ],
                     );
@@ -595,7 +613,7 @@ class ServicesView extends GetView<DashboardController> {
                       if (image != null) selectedImagePath.value = image.path;
                     },
                     icon: Icon(Icons.upload_file),
-                    label: Text('Upload Image'),
+                    label: Text('uploadImage'.tr),
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 40),
                       minimumSize: Size(double.infinity, 0),
@@ -633,8 +651,8 @@ class ServicesView extends GetView<DashboardController> {
                           controller.addService(newService);
                           Get.back();
                           Get.snackbar(
-                            'Success',
-                            'Service added successfully',
+                            'success'.tr,
+                            'serviceAdded'.tr,
                             snackPosition: SnackPosition.BOTTOM,
                             backgroundColor: Colors.green.withValues(
                               alpha: 0.1,
@@ -643,7 +661,7 @@ class ServicesView extends GetView<DashboardController> {
                           );
                         }
                       },
-                      child: Text('Add Service'),
+                      child: Text('addService'.tr),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
                         foregroundColor: Colors.white,
@@ -673,7 +691,6 @@ class ServicesView extends GetView<DashboardController> {
     final selectedCategory = service.category.obs;
     final isActive = service.isActive.obs;
     final selectedImagePath = Rxn<String>(service.imagePath);
-    final ImagePicker picker = ImagePicker();
 
     Get.dialog(
       Dialog(
@@ -689,7 +706,7 @@ class ServicesView extends GetView<DashboardController> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Edit Service',
+                      'editService'.tr,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -876,8 +893,8 @@ class ServicesView extends GetView<DashboardController> {
                           controller.updateService(updatedService);
                           Get.back();
                           Get.snackbar(
-                            'Success',
-                            'Service updated successfully',
+                            'success'.tr,
+                            'serviceUpdated'.tr,
                             snackPosition: SnackPosition.BOTTOM,
                             backgroundColor: Colors.green.withValues(
                               alpha: 0.1,
@@ -886,7 +903,7 @@ class ServicesView extends GetView<DashboardController> {
                           );
                         }
                       },
-                      child: Text('Update Service'),
+                      child: Text('updateService'.tr),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
                         foregroundColor: Colors.white,

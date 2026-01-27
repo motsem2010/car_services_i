@@ -90,7 +90,7 @@ class DashboardController extends GetxController {
   var selectedCar = Rxn<Car>();
 
   var services = <Service>[].obs;
-  var selectedCategory = 'All Services'.obs;
+  var selectedCategory = 'allServices'.obs;
   var serviceSearchQuery = ''.obs;
 
   @override
