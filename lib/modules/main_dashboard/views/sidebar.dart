@@ -40,12 +40,12 @@ class Sidebar extends GetView<DashboardController> {
           ),
           SizedBox(height: 20),
 
-          // Menu Items
           _buildMenuItem(0, Icons.directions_car_filled, 'cars'.tr),
           _buildMenuItem(1, Icons.handyman, 'services'.tr),
           _buildMenuItem(2, Icons.wallet, 'debts'.tr),
           _buildMenuItem(3, Icons.bar_chart, 'statistics'.tr),
           _buildMenuItem(4, Icons.receipt_long, 'invoicing'.tr),
+          _buildMenuItem(5, Icons.table_chart, 'Access Vehicles'),
 
           Spacer(),
 
