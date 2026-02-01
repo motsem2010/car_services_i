@@ -7,17 +7,20 @@ import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/expenses_extended_model.dart';
 
 class OdbcConnection {
-  static DartOdbcBlockingClient? _client;
-  // Connection string for Access DB
-  static String _connectionString =
-      'Driver={Microsoft Access Driver (*.mdb, *.accdb)};Dbq=C:\\Users\\LENOVO\\Documents\\Database1.accdb;';
+  static DartOdbc? _client;
+  static const String _dsnName = 'carto';
 
   static Future<void> connect() async {
     try {
       if (_client == null) {
-        _client = DartOdbcBlockingClient();
-        await _client!.connectWithConnectionString(_connectionString);
-        print('Connected to Access Database');
+        // Initialize client with DSN
+        _client = DartOdbc(dsn: _dsnName);
+        // Connect using the DSN (username/password are required args but can be empty for Access)
+        await _client!.connect(username: '', password: '');
+        // await _client!.connectWithConnectionString(
+        //   'Driver={Microsoft Access Driver (*.mdb)};Dbq=C://carto.mdb;',
+        // );
+        print('Connected to Access Database via DSN: $_dsnName');
       }
     } catch (e) {
       print('Error connecting to Access Database: $e');
@@ -72,7 +75,7 @@ class OdbcConnection {
   static Future<List<VehicleModel>?> getVehicles(BuildContext context) async {
     return await getTableList<VehicleModel>(
       context: context,
-      tableName: 'Vehicles',
+      tableName: 'cars',
       fromJson: VehicleModel.fromJson,
     );
   }

@@ -24,6 +24,16 @@ class VehiclesView extends StatelessWidget {
                 icon: Icon(Icons.refresh),
                 label: Text('Refresh'),
               ),
+              SizedBox(width: 8),
+              ElevatedButton.icon(
+                onPressed: controller.connectToDb,
+                icon: Icon(Icons.link),
+                label: Text('Connect DB'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                ),
+              ),
             ],
           ),
           Expanded(

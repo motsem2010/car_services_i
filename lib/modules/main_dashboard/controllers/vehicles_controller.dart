@@ -1,6 +1,7 @@
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/services_utils/odbc_connection.dart';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class VehiclesController extends GetxController {
@@ -30,6 +31,32 @@ class VehiclesController extends GetxController {
       }
     } catch (e) {
       print('Error loading vehicles: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> connectToDb() async {
+    isLoading.value = true;
+    try {
+      await OdbcConnection.connect();
+      Get.snackbar(
+        'Success',
+        'Connected to Access Database successfully',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.withOpacity(0.1),
+        colorText: Colors.green,
+      );
+      // Reload data after successful connection
+      loadVehicles();
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to connect: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
+      );
     } finally {
       isLoading.value = false;
     }
