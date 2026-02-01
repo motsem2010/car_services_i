@@ -46,6 +46,7 @@ class Sidebar extends GetView<DashboardController> {
           _buildMenuItem(3, Icons.bar_chart, 'statistics'.tr),
           _buildMenuItem(4, Icons.receipt_long, 'invoicing'.tr),
           _buildMenuItem(5, Icons.table_chart, 'Access Vehicles'),
+          _buildMenuItem(6, Icons.storage, 'Portable DB'),
 
           Spacer(),
 

@@ -6,6 +6,7 @@ import 'package:car_services_i/modules/main_dashboard/views/services_view.dart';
 import 'package:car_services_i/modules/main_dashboard/views/sidebar.dart';
 import 'package:car_services_i/modules/main_dashboard/views/statistics_view.dart';
 import 'package:car_services_i/modules/main_dashboard/views/vehicles_view.dart';
+import 'package:car_services_i/modules/main_dashboard/views/sqlite_vehicles_view.dart';
 import 'package:car_services_i/services_utils/translation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -38,6 +39,8 @@ class DashboardView extends GetView<DashboardController> {
                     return InvoicingView();
                   case 5:
                     return VehiclesView();
+                  case 6:
+                    return SqliteVehiclesView();
                   default:
                     return CarsView();
                 }
