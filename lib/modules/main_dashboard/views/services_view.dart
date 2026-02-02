@@ -280,7 +280,7 @@ class ServicesView extends GetView<DashboardController> {
                     if (value == 'edit') {
                       _showEditServiceDialog(Get.context!, service);
                     } else if (value == 'delete') {
-                      controller.deleteService(service.id);
+                      _showDeleteConfirmation(Get.context!, service);
                     }
                   },
                   itemBuilder: (context) => [
@@ -920,6 +920,36 @@ class ServicesView extends GetView<DashboardController> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context, Service service) {
+    Get.dialog(
+      AlertDialog(
+        title: Text('delete'.tr),
+        content: Text('${'deleteConfirmation'.tr} "${service.nameEn}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text('cancel'.tr, style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () {
+              controller.deleteService(service.id);
+              Get.back(); // Close dialog
+              Get.snackbar(
+                'success'.tr,
+                'serviceDeleted'
+                    .tr, // Ensure this key exists or use custom text
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: Colors.red.withValues(alpha: 0.1),
+                colorText: Colors.red,
+              );
+            },
+            child: Text('delete'.tr, style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }
