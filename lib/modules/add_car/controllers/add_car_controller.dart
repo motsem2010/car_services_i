@@ -1,4 +1,5 @@
 import 'package:car_services_i/models/vehicle_model.dart';
+import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -27,21 +28,37 @@ class AddCarController extends GetxController {
   // Dropdown Data
   final brandList = [
     'Audi',
+    'BAIC',
     'Bentley',
     'BMW',
+    'BYD',
+    'Changan',
+    'Chery',
     'Chevrolet',
+    'Dongfeng',
+    'FAW',
     'Ferrari',
     'Ford',
+    'GAC',
+    'Geely',
+    'Great Wall',
+    'Haval',
     'Honda',
+    'Hongqi',
     'Hyundai',
+    'JAC',
     'Jaguar',
+    'Jetour',
     'Kia',
     'Lamborghini',
     'Land Rover',
     'Lexus',
+    'Lynk & Co',
     'Maserati',
     'Mazda',
     'Mercedes',
+    'MG',
+    'NIO',
     'Nissan',
     'Porsche',
     'Rolls-Royce',
@@ -49,6 +66,8 @@ class AddCarController extends GetxController {
     'Tesla',
     'Toyota',
     'Volkswagen',
+    'XPeng',
+    'Zeekr',
   ];
 
   final yearList = List.generate(
@@ -88,7 +107,7 @@ class AddCarController extends GetxController {
     }
   }
 
-  void registerVehicle() {
+  Future<void> registerVehicle() async {
     if (ownerNameController.text.isEmpty ||
         selectedBrand.value == null ||
         modelController.text.isEmpty ||
@@ -104,7 +123,7 @@ class AddCarController extends GetxController {
     }
 
     final newCar = VehicleModel(
-      id: DateTime.now().millisecondsSinceEpoch, // Mock ID
+      // id: DateTime.now().millisecondsSinceEpoch, // Let SQLite auto-increment ID
       make: selectedBrand.value!,
       model: modelController.text,
       licensePlateNumber: licensePlateController.text,
@@ -116,10 +135,13 @@ class AddCarController extends GetxController {
       engineType: selectedEngineType.value ?? '',
       lastServiceDate: 'Never',
       vinNumber: vinController.text,
+
       serviceHistory: [],
     );
 
-    dashboardController.addCar(newCar);
+    // dashboardController.addCar(newCar);
+    await SqliteHelper.insertVehicle(newCar);
+    await dashboardController.loadCarsFromSqlite(); // Refresh the list
     Get.back();
     Get.snackbar(
       'success'.tr,

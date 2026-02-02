@@ -1,5 +1,7 @@
 import 'package:car_services_i/models/vehicle_model.dart';
+import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:get/get.dart';
+// import 'package:car_services_i/services_utils/sqlite_helper.dart'; // Ensure import
 
 class SubService {
   final String name;
@@ -46,7 +48,7 @@ class DashboardController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadMockData();
+    loadCarsFromSqlite();
   }
 
   void changeTab(int index) {
@@ -57,80 +59,17 @@ class DashboardController extends GetxController {
     selectedCar.value = car;
   }
 
-  void loadMockData() {
-    cars.value = [
-      VehicleModel(
-        id: 1,
-        make: 'Toyota',
-        model: 'Camry',
-        licensePlateNumber: 'ABC-1234',
-        ownerName: 'John Doe',
-        status: 'IN SERVICE',
-        imagePath: 'assets/images/camry.png',
-        timeText: '2h ago',
-        manufacturingYear: '2021',
-        engineType: '2.0L Turbo Hybrid',
-        lastServiceDate: 'Oct 12, 2023',
-        vinNumber: '1HTMM2640AL123456',
-        serviceHistory: [
-          ServiceRecord(
-            date: "Oct 12, 2023",
-            type: "Oil Change",
-            cost: "\$120.00",
-            paid: "\$120.00",
-            debt: "\$0.00",
-            tags: ['Oil', 'Filter'],
-          ),
-        ],
-      ),
-      VehicleModel(
-        id: 2,
-        make: 'Honda',
-        model: 'Civic',
-        licensePlateNumber: 'XYZ-5678',
-        ownerName: 'Jane Smith',
-        status: 'READY',
-        imagePath: 'assets/images/civic.png',
-        timeText: '5h ago',
-        manufacturingYear: '2020',
-        engineType: '1.5L Turbo',
-        lastServiceDate: 'Sep 20, 2023',
-        vinNumber: '1HGFC74382L09876',
-        serviceHistory: [],
-      ),
-      VehicleModel(
-        id: 3,
-        make: 'Ford',
-        model: 'F-150',
-        licensePlateNumber: 'TRK-9012',
-        ownerName: 'Mike Ross',
-        status: 'DEBT PENDING',
-        imagePath: 'assets/images/f150.png',
-        timeText: 'Yesterday',
-        manufacturingYear: '2019',
-        engineType: '5.0L V8',
-        lastServiceDate: 'Aug 15, 2023',
-        vinNumber: '1FTFW1E52KFA45678',
-        serviceHistory: [],
-      ),
-      VehicleModel(
-        id: 4,
-        make: 'Tesla',
-        model: 'Model 3',
-        licensePlateNumber: 'EV-4422',
-        ownerName: 'Sarah Connor',
-        status: 'COMPLETED',
-        imagePath: 'assets/images/tesla.png',
-        timeText: '2 days ago',
-        manufacturingYear: '2022',
-        engineType: 'Electric',
-        lastServiceDate: 'Nov 01, 2023',
-        vinNumber: '5YJ3E1EA1JF123456',
-        serviceHistory: [],
-      ),
-    ];
-    if (cars.isNotEmpty) {
-      selectedCar.value = cars[0];
+  Future<void> loadCarsFromSqlite() async {
+    try {
+      final dbCars = await SqliteHelper.getVehicles();
+      cars.assignAll(dbCars);
+      if (cars.isNotEmpty) {
+        selectedCar.value = cars[0];
+      } else {
+        selectedCar.value = null; // Clear if no cars
+      }
+    } catch (e) {
+      print("Error loading cars from SQLite: $e");
     }
     loadServicesData();
   }

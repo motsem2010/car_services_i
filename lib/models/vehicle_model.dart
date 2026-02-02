@@ -84,7 +84,7 @@ class VehicleModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['ID'] = id;
+    // data['ID'] = id;
     data['Make'] = make;
     data['Model'] = model;
     data['Year'] = year;
@@ -105,9 +105,9 @@ class VehicleModel {
     data['Manufacturing_Year'] = manufacturingYear;
     data['Engine_Type'] = engineType;
     data['Last_Service_Date'] = lastServiceDate;
-    if (serviceHistory != null) {
-      data['Service_History'] = serviceHistory!.map((v) => v.toJson()).toList();
-    }
+    // if (serviceHistory != null) {
+    //   data['Service_History'] = serviceHistory!.map((v) => v.toJson()).toList();
+    // }
     return data;
   }
 }

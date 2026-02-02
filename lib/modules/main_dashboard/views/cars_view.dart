@@ -62,7 +62,25 @@ class CarsView extends GetView<DashboardController> {
             color: Colors.white,
             child: Obx(() {
               if (controller.selectedCar.value == null) {
-                return Center(child: Text("Select a car to view details"));
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Get.to(() => AddCarView());
+                        },
+                        icon: Icon(Icons.add),
+                        label: Text('newIntake'.tr),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue,
+                          foregroundColor: Colors.white,
+                        ),
+                      ),
+                      Text("Select a car to view details"),
+                    ],
+                  ),
+                );
               }
               return _buildCarDetails(controller.selectedCar.value!);
             }),
@@ -73,19 +91,34 @@ class CarsView extends GetView<DashboardController> {
   }
 
   Widget _buildSearchBar() {
-    return TextField(
-      onChanged: (val) => controller.searchQuery.value = val,
-      decoration: InputDecoration(
-        hintText: 'searchPlaceholder'.tr,
-        prefixIcon: Icon(Icons.search, color: Colors.grey),
-        filled: true,
-        fillColor: Colors.grey[200],
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide.none,
+    return Column(
+      children: [
+        TextField(
+          onChanged: (val) => controller.searchQuery.value = val,
+          decoration: InputDecoration(
+            hintText: 'searchPlaceholder'.tr,
+            prefixIcon: Icon(Icons.search, color: Colors.grey),
+            filled: true,
+            fillColor: Colors.grey[200],
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: EdgeInsets.symmetric(vertical: 0),
+          ),
         ),
-        contentPadding: EdgeInsets.symmetric(vertical: 0),
-      ),
+        // ElevatedButton.icon(
+        //   onPressed: () {
+        //     Get.to(() => AddCarView());
+        //   },
+        //   icon: Icon(Icons.add),
+        //   label: Text('newIntake'.tr),
+        //   style: ElevatedButton.styleFrom(
+        //     backgroundColor: Colors.blue,
+        //     foregroundColor: Colors.white,
+        //   ),
+        // ),
+      ],
     );
   }
 
@@ -174,7 +207,11 @@ class CarsView extends GetView<DashboardController> {
     Color color = Colors.grey;
     Color textColor = Colors.white;
     String textKey = 'activeTag';
-
+    if (status.toLowerCase() == 'active') {
+      color = Colors.green;
+      textColor = Colors.white;
+      textKey = 'Active';
+    }
     if (status == 'IN SERVICE') {
       color = Colors.orange.shade100;
       textColor = Colors.orange;
