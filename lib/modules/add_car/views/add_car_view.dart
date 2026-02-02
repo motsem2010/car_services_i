@@ -16,17 +16,42 @@ class AddCarView extends GetView<AddCarController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(
-          "addNewVehicle".tr,
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.close, color: Colors.black),
           onPressed: () => Get.back(),
         ),
+        title: Obx(
+          () => Text(
+            controller.isEditing.value ? "Edit Vehicle" : "addNewVehicle".tr,
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          ),
+        ),
+        // backgroundColor: Colors.white,
+        // elevation: 0,
+        // leading: IconButton(
+        //   icon: Icon(Icons.close, color: Colors.black),
+        //   onPressed: () => Get.back(),
+        // ),
       ),
+      //       body: SingleChildScrollView(
+      //         padding: EdgeInsets.all(30),
+      //         child: Column(
+      //           crossAxisAlignment: CrossAxisAlignment.start,
+      //           children: [
+      //             _buildSectionHeader("ownerName".tr),
+      //             _buildTextField(
+      //               controller.ownerNameController,
+      //               "enterOwnerFullName".tr,
+      //             ),
+      // // ... (omitting middle parts for brevity in tool call, targeting specific chunks)
+      // // Wait, I need to Split into two chunks or do a larger replace.
+      // // Let's do two replace calls for precision.
+      // // First Call: Title.
+      // // Second Call: Button.
+
+      //       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(30),
         child: Column(
@@ -134,8 +159,17 @@ class AddCarView extends GetView<AddCarController> {
                 ),
                 SizedBox(width: 15),
                 ElevatedButton(
-                  onPressed: controller.registerVehicle,
-                  child: Text("registerVehicle".tr),
+                  onPressed: () async {
+                    await controller.registerVehicle();
+                    // Get.back();
+                  },
+                  child: Obx(
+                    () => Text(
+                      controller.isEditing.value
+                          ? "Save Changes"
+                          : "registerVehicle".tr,
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     foregroundColor: Colors.white,

@@ -1,4 +1,5 @@
 import 'package:car_services_i/models/vehicle_model.dart';
+import 'package:car_services_i/modules/add_car/controllers/add_car_controller.dart';
 import 'package:car_services_i/modules/add_car/views/add_car_view.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
@@ -264,6 +265,9 @@ class CarsView extends GetView<DashboardController> {
               Spacer(),
               ElevatedButton.icon(
                 onPressed: () {
+                  try {
+                    Get.delete<AddCarController>();
+                  } catch (e) {}
                   Get.to(() => AddCarView());
                 },
                 icon: Icon(Icons.add),
@@ -294,7 +298,14 @@ class CarsView extends GetView<DashboardController> {
                       ),
                     ),
                     TextButton.icon(
-                      onPressed: () {},
+                      onPressed: () {
+                        try {
+                          Get.delete<
+                            AddCarController
+                          >(); // Ensure fresh controller
+                        } catch (e) {}
+                        Get.to(() => AddCarView(), arguments: car);
+                      },
                       icon: Icon(Icons.edit, size: 16),
                       label: Text('editDetails'.tr),
                     ),

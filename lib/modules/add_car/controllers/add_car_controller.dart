@@ -107,6 +107,40 @@ class AddCarController extends GetxController {
     }
   }
 
+  var isEditing = false.obs;
+  int? editingCarId;
+
+  @override
+  void onInit() {
+    super.onInit();
+    if (Get.arguments != null && Get.arguments is VehicleModel) {
+      isEditing.value = true;
+      final VehicleModel car = Get.arguments;
+      editingCarId = car.id;
+      ownerNameController.text = car.ownerName ?? '';
+      emailController.text = car.ownerEmail ?? '';
+      phoneController.text = car.ownerPhone ?? '';
+      insuranceController.text = car.insuranceCompany ?? '';
+      modelController.text = car.model ?? '';
+      licensePlateController.text = car.licensePlateNumber ?? '';
+      vinController.text = car.vinNumber ?? '';
+      odometerController.text =
+          car.odometerReading?.toString() ??
+          car.purchaseMileage?.toString() ??
+          '';
+
+      // Handle dropdowns (ensure value exists in list or add handling)
+      if (brandList.contains(car.make)) selectedBrand.value = car.make;
+      if (yearList.contains(car.manufacturingYear))
+        selectedYear.value = car.manufacturingYear;
+      if (engineTypeList.contains(car.engineType))
+        selectedEngineType.value = car.engineType;
+      if (colorList.contains(car.color)) selectedColor.value = car.color;
+
+      selectedImagePath.value = car.imagePath;
+    }
+  }
+
   Future<void> registerVehicle() async {
     if (ownerNameController.text.isEmpty ||
         selectedBrand.value == null ||
@@ -122,12 +156,17 @@ class AddCarController extends GetxController {
       return;
     }
 
-    final newCar = VehicleModel(
-      // id: DateTime.now().millisecondsSinceEpoch, // Let SQLite auto-increment ID
+    final car = VehicleModel(
+      id: isEditing.value ? editingCarId : null,
+
+      //  DateTime.now().millisecondsSinceEpoch,
       make: selectedBrand.value!,
       model: modelController.text,
       licensePlateNumber: licensePlateController.text,
       ownerName: ownerNameController.text,
+      ownerEmail: emailController.text,
+      ownerPhone: phoneController.text,
+      insuranceCompany: insuranceController.text,
       status: 'ACTIVE', // Default status
       imagePath: selectedImagePath.value ?? 'assets/images/placeholder_car.png',
       timeText: 'Just now',
@@ -135,17 +174,27 @@ class AddCarController extends GetxController {
       engineType: selectedEngineType.value ?? '',
       lastServiceDate: 'Never',
       vinNumber: vinController.text,
-
-      serviceHistory: [],
+      purchaseMileage: int.tryParse(odometerController.text),
+      odometerReading: int.tryParse(odometerController.text),
+      color: selectedColor.value ?? '',
+      // serviceHistory: [],
+      // Preserve other fields if needed or load full object
     );
 
-    // dashboardController.addCar(newCar);
-    await SqliteHelper.insertVehicle(newCar);
+    if (isEditing.value) {
+      await SqliteHelper.updateVehicle(car);
+    } else {
+      await SqliteHelper.insertVehicle(car);
+    }
+
     await dashboardController.loadCarsFromSqlite(); // Refresh the list
-    Get.back();
+    Get.back(); // Close the page
+
     Get.snackbar(
-      'success'.tr,
-      'vehicleRegisteredSuccess'.tr,
+      isEditing.value ? 'Success' : 'success'.tr,
+      isEditing.value
+          ? 'Vehicle updated successfully'
+          : 'vehicleRegisteredSuccess'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.green.withOpacity(0.1),
       colorText: Colors.green,

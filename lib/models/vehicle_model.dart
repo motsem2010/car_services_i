@@ -13,6 +13,10 @@ class VehicleModel {
   DateTime? soldDate;
   double? soldPrice;
   int? soldMileage;
+  String? ownerEmail;
+  String? ownerPhone;
+  String? insuranceCompany;
+  int? odometerReading;
   String? ownerName;
   String? status;
   String? imagePath;
@@ -39,6 +43,10 @@ class VehicleModel {
     this.soldPrice,
     this.soldMileage,
     this.ownerName,
+    this.ownerEmail,
+    this.ownerPhone,
+    this.insuranceCompany,
+    this.odometerReading,
     this.status,
     this.imagePath,
     this.timeText,
@@ -68,6 +76,10 @@ class VehicleModel {
     soldPrice = double.tryParse(json['Sold_Price']?.toString() ?? '');
     soldMileage = int.tryParse(json['Sold_Mileage']?.toString() ?? '');
     ownerName = json['Owner_Name'];
+    ownerEmail = json['Owner_Email'];
+    ownerPhone = json['Owner_Phone'];
+    insuranceCompany = json['Insurance_Company'];
+    odometerReading = int.tryParse(json['Odometer_Reading']?.toString() ?? '');
     status = json['Status'];
     imagePath = json['Image_Path'];
     timeText = json['Time_Text'];
@@ -99,6 +111,10 @@ class VehicleModel {
     data['Sold_Price'] = soldPrice;
     data['Sold_Mileage'] = soldMileage;
     data['Owner_Name'] = ownerName;
+    data['Owner_Email'] = ownerEmail;
+    data['Owner_Phone'] = ownerPhone;
+    data['Insurance_Company'] = insuranceCompany;
+    data['Odometer_Reading'] = odometerReading;
     data['Status'] = status;
     data['Image_Path'] = imagePath;
     data['Time_Text'] = timeText;
