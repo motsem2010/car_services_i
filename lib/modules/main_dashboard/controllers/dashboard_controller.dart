@@ -41,100 +41,68 @@ class DashboardController extends GetxController {
     } catch (e) {
       print("Error loading cars from SQLite: $e");
     }
-    loadServicesData();
+    await loadServicesData();
   }
 
-  void loadServicesData() {
-    services.value = [
-      Service(
-        id: '1',
-        nameEn: 'Full Engine Tune-up',
-        nameAr: 'ضبط محرك كامل',
-        imagePath: 'assets/images/engine_tune.jpg',
-        category: 'Engine & Transmission',
-        subServices: [
-          SubService(name: 'Spark Plug Replacement', included: true),
-          SubService(name: 'Fuel Filter Check', included: true),
-        ],
-        price: 150.00,
-        location: 'Bay 1',
-        isActive: true,
-      ),
-      Service(
-        id: '2',
-        nameEn: 'Brake Inspection',
-        nameAr: 'فحص الفرامل',
-        imagePath: 'assets/images/brake_check.jpg',
-        category: 'Tires & Brakes',
-        subServices: [
-          SubService(name: 'Pad Thickness Check', included: true),
-          SubService(name: 'Rotor Surface Scan', included: true),
-        ],
-        price: 45.00,
-        location: 'Bay 2',
-        isActive: true,
-      ),
-      Service(
-        id: '3',
-        nameEn: 'Oil Change Pro',
-        nameAr: 'تغيير الزيت الاحترافي',
-        imagePath: 'assets/images/oil_change.jpg',
-        category: 'Engine & Transmission',
-        subServices: [
-          SubService(name: 'Premium Synthetic Oil', included: false),
-          SubService(name: 'Filter Replacement', included: false),
-        ],
-        price: 60.00,
-        location: 'Bay 3',
-        isActive: false,
-      ),
-      Service(
-        id: '4',
-        nameEn: 'Tire Rotation',
-        nameAr: 'تدوير الإطارات',
-        imagePath: 'assets/images/tire_rotation.jpg',
-        category: 'Tires & Brakes',
-        subServices: [SubService(name: 'Pressure Balancing', included: true)],
-        price: 30.00,
-        location: 'Bay 4',
-        isActive: true,
-      ),
-    ];
-  }
-
-  void addService(Service service) {
-    services.add(service);
-  }
-
-  void updateService(Service updatedService) {
-    final index = services.indexWhere((s) => s.id == updatedService.id);
-    if (index != -1) {
-      services[index] = updatedService;
-      services.refresh();
+  Future<void> loadServicesData() async {
+    try {
+      final dbServices = await SqliteHelper.getServices();
+      services.assignAll(dbServices);
+    } catch (e) {
+      print("Error loading services from SQLite: $e");
     }
   }
 
-  void toggleServiceStatus(String serviceId) {
-    final index = services.indexWhere((s) => s.id == serviceId);
-    if (index != -1) {
-      final service = services[index];
-      services[index] = Service(
-        id: service.id,
-        nameEn: service.nameEn,
-        nameAr: service.nameAr,
-        imagePath: service.imagePath,
-        category: service.category,
-        subServices: service.subServices,
-        price: service.price,
-        location: service.location,
-        isActive: !service.isActive,
-      );
-      services.refresh();
+  Future<void> addService(Service service) async {
+    try {
+      await SqliteHelper.insertService(service);
+      await loadServicesData();
+    } catch (e) {
+      print("Error adding service: $e");
     }
   }
 
-  void deleteService(String serviceId) {
-    services.removeWhere((s) => s.id == serviceId);
+  Future<void> updateService(Service updatedService) async {
+    try {
+      await SqliteHelper.insertService(
+        updatedService,
+      ); // insertService handles conflict replace
+      await loadServicesData();
+    } catch (e) {
+      print("Error updating service: $e");
+    }
+  }
+
+  Future<void> toggleServiceStatus(String serviceId) async {
+    try {
+      final service = services.firstWhereOrNull((s) => s.id == serviceId);
+      if (service != null) {
+        final updatedService = Service(
+          id: service.id,
+          nameEn: service.nameEn,
+          nameAr: service.nameAr,
+          imagePath: service.imagePath,
+          category: service.category,
+          subServices: service.subServices,
+          price: service.price,
+          location: service.location,
+          isActive: !service.isActive,
+        );
+        await SqliteHelper.insertService(updatedService);
+        await loadServicesData();
+      }
+    } catch (e) {
+      print("Error toggling service status: $e");
+    }
+  }
+
+  Future<void> deleteService(String serviceId) async {
+    try {
+      await SqliteHelper.deleteService(serviceId);
+      await loadServicesData();
+    } catch (e) {
+      print("Error deleting service: $e");
+    }
   }
 
   void addCar(VehicleModel car) {

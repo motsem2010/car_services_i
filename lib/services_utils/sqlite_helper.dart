@@ -4,6 +4,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/expenses_extended_model.dart';
+import 'package:car_services_i/models/services_model.dart';
+import 'package:car_services_i/models/services_record.dart';
+import 'dart:convert'; // For JSON encoding/decoding
 
 class SqliteHelper {
   static Database? _database;
@@ -81,6 +84,43 @@ class SqliteHelper {
       )
     ''');
 
+    // Create Services Table
+    await db.execute('''
+      CREATE TABLE Services (
+        id TEXT PRIMARY KEY,
+        nameEn TEXT,
+        nameAr TEXT,
+        imagePath TEXT,
+        category TEXT,
+        subServices TEXT,
+        price REAL,
+        location TEXT,
+        isActive INTEGER
+      )
+    ''');
+
+    // Create ServiceRecords Table
+    await db.execute('''
+      CREATE TABLE ServiceRecords (
+        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        Date TEXT,
+        Type TEXT,
+        Cost TEXT,
+        Paid TEXT,
+        Debt TEXT,
+        Tags TEXT,
+        Service_ID INTEGER,
+        Vehicle_ID INTEGER,
+        User_ID INTEGER,
+        Service_Name_En TEXT,
+        Service_Name_Ar TEXT,
+        Owner_Name TEXT,
+        Subservices_ID INTEGER,
+        Subservices_Name_En TEXT,
+        Subservices_Name_Ar TEXT
+      )
+    ''');
+
     print('Tables created successfully');
 
     // Insert some sample data for testing?
@@ -145,5 +185,63 @@ class SqliteHelper {
       await file.delete();
       print('Database deleted: $path');
     }
+  }
+
+  // --- CRUD Operations for Services ---
+
+  static Future<int> insertService(Service service) async {
+    final db = await database;
+    final Map<String, dynamic> data = service.toJson();
+    data['subServices'] = jsonEncode(data['subServices']);
+    // isActive is boolean in model, convert to int for SQLite if needed (sqflite handles 1/0 usually)
+    data['isActive'] = (service.isActive) ? 1 : 0;
+
+    return await db.insert(
+      'Services',
+      data,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  static Future<List<Service>> getServices() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('Services');
+    return maps.map((e) {
+      final map = Map<String, dynamic>.from(e);
+      if (map['subServices'] != null && map['subServices'] is String) {
+        try {
+          map['subServices'] = jsonDecode(map['subServices']);
+        } catch (e) {
+          map['subServices'] = [];
+        }
+      }
+      if (map['isActive'] is int) {
+        map['isActive'] = (map['isActive'] == 1);
+      }
+      return Service.fromJson(map);
+    }).toList();
+  }
+
+  static Future<int> deleteService(String id) async {
+    final db = await database;
+    return await db.delete('Services', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // --- CRUD Operations for ServiceRecords ---
+
+  static Future<int> insertServiceRecord(ServiceRecord record) async {
+    final db = await database;
+    return await db.insert('ServiceRecords', record.toJson());
+  }
+
+  static Future<List<ServiceRecord>> getServiceRecords() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('ServiceRecords');
+    return maps.map((e) => ServiceRecord.fromJson(e)).toList();
+  }
+
+  static Future<int> deleteServiceRecord(int id) async {
+    final db = await database;
+    return await db.delete('ServiceRecords', where: 'ID = ?', whereArgs: [id]);
   }
 }

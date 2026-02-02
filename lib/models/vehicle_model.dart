@@ -1,3 +1,5 @@
+import 'package:car_services_i/models/services_record.dart';
+
 class VehicleModel {
   int? id;
   String? make;
@@ -124,43 +126,6 @@ class VehicleModel {
     // if (serviceHistory != null) {
     //   data['Service_History'] = serviceHistory!.map((v) => v.toJson()).toList();
     // }
-    return data;
-  }
-}
-
-class ServiceRecord {
-  String? date;
-  String? type;
-  String? cost;
-  String? paid;
-  String? debt;
-  List<String>? tags;
-
-  ServiceRecord({
-    this.date,
-    this.type,
-    this.cost,
-    this.paid,
-    this.debt,
-    this.tags,
-  });
-
-  ServiceRecord.fromJson(Map<String, dynamic> json) {
-    date = json['Date'];
-    type = json['Type'];
-    cost = json['Cost'];
-    paid = json['Paid'];
-    debt = json['Debt'];
-    // tags = json['Tags']; // Handle list string parsing if needed
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['Date'] = date;
-    data['Type'] = type;
-    data['Cost'] = cost;
-    data['Paid'] = paid;
-    data['Debt'] = debt;
     return data;
   }
 }
