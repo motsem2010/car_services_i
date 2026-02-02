@@ -86,85 +86,57 @@ class LoginView extends GetView<LoginController> {
                   ),
                 ],
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Icon
-                  Container(
-                    padding: EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade100,
-                      borderRadius: BorderRadius.circular(16),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Icon
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade100,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        Icons.car_repair,
+                        color: Colors.blue,
+                        size: 40,
+                      ),
                     ),
-                    child: Icon(Icons.car_repair, color: Colors.blue, size: 40),
-                  ),
-                  SizedBox(height: 20),
+                    SizedBox(height: 20),
 
-                  // Title
-                  Text(
-                    'signIn'.tr,
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'secureEntrySubtitle'.tr,
-                    style: TextStyle(color: Colors.blueGrey),
-                  ),
-                  SizedBox(height: 30),
-
-                  // Username Field
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      'usernameOrEmail'.tr,
+                    // Title
+                    Text(
+                      'signIn'.tr,
                       style: TextStyle(
-                        fontWeight: FontWeight.w600,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
                     ),
-                  ),
-                  SizedBox(height: 8),
-                  TextFormField(
-                    controller: controller.emailController,
-                    decoration: InputDecoration(
-                      hintText: 'usernamePlaceholder'.tr,
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      suffixIcon: Icon(Icons.person, color: Colors.grey),
+                    SizedBox(height: 8),
+                    Text(
+                      'secureEntrySubtitle'.tr,
+                      style: TextStyle(color: Colors.blueGrey),
                     ),
-                  ),
-                  SizedBox(height: 20),
+                    SizedBox(height: 30),
 
-                  // Password Field
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      'password'.tr,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                    // Username Field
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        'usernameOrEmail'.tr,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: 8),
-                  Obx(
-                    () => TextFormField(
-                      controller: controller.passwordController,
-                      obscureText: !controller.isPasswordVisible.value,
+                    SizedBox(height: 8),
+                    TextFormField(
+                      controller: controller.emailController,
                       decoration: InputDecoration(
-                        hintText: 'passwordPlaceholder'.tr,
+                        hintText: 'usernamePlaceholder'.tr,
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -175,179 +147,213 @@ class LoginView extends GetView<LoginController> {
                           borderRadius: BorderRadius.circular(8),
                           borderSide: BorderSide(color: Colors.grey.shade300),
                         ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            controller.isPasswordVisible.value
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                            color: Colors.grey,
-                          ),
-                          onPressed: controller.togglePasswordVisibility,
+                        suffixIcon: Icon(Icons.person, color: Colors.grey),
+                      ),
+                    ),
+                    SizedBox(height: 20),
+
+                    // Password Field
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        'password'.tr,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: 20),
-
-                  // Remember Me & Forgot Password
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Obx(
-                            () => Checkbox(
-                              value: controller.rememberMe.value,
-                              onChanged: controller.toggleRememberMe,
-                              activeColor: Colors.blue,
-                            ),
-                          ),
-                          Text('rememberMe'.tr),
-                        ],
-                      ),
-                      TextButton(
-                        onPressed: () {},
-                        child: Text(
-                          'forgotPassword'.tr,
-                          style: TextStyle(
-                            color: Colors.blue,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 20),
-
-                  // Sign In Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: Obx(
-                      () => ElevatedButton(
-                        onPressed: controller.isLoading.value
-                            ? null
-                            : controller.login,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
-                          shape: RoundedRectangleBorder(
+                    SizedBox(height: 8),
+                    Obx(
+                      () => TextFormField(
+                        controller: controller.passwordController,
+                        obscureText: !controller.isPasswordVisible.value,
+                        decoration: InputDecoration(
+                          hintText: 'passwordPlaceholder'.tr,
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
                           ),
-                          elevation: 0,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              controller.isPasswordVisible.value
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                              color: Colors.grey,
+                            ),
+                            onPressed: controller.togglePasswordVisibility,
+                          ),
                         ),
-                        child: controller.isLoading.value
-                            ? CircularProgressIndicator(color: Colors.white)
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.login, color: Colors.white),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'signIntoSystem'.tr,
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: 20),
-                  Divider(),
-                  SizedBox(height: 20),
+                    SizedBox(height: 20),
 
-                  // Footer in Card
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.help_outline,
-                            color: Colors.blueGrey,
-                            size: 20,
-                          ),
-                          SizedBox(width: 5),
-                          Text(
-                            'systemSupport'.tr,
-                            style: TextStyle(
-                              color: Colors.blueGrey,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Row(
+                    // Remember Me & Forgot Password
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
                           children: [
-                            GestureDetector(
-                              onTap: controller.changeLanguage,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: !isArabic
-                                      ? Colors.blue
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: Text(
-                                  'english'.tr,
-                                  style: TextStyle(
-                                    color: !isArabic
-                                        ? Colors.white
-                                        : Colors.grey,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                            Obx(
+                              () => Checkbox(
+                                value: controller.rememberMe.value,
+                                onChanged: controller.toggleRememberMe,
+                                activeColor: Colors.blue,
                               ),
                             ),
-                            GestureDetector(
-                              onTap: controller.changeLanguage,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
+                            Text('rememberMe'.tr),
+                          ],
+                        ),
+                        TextButton(
+                          onPressed: () {},
+                          child: Text(
+                            'forgotPassword'.tr,
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 20),
+
+                    // Sign In Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: Obx(
+                        () => ElevatedButton(
+                          onPressed: controller.isLoading.value
+                              ? null
+                              : controller.login,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: controller.isLoading.value
+                              ? CircularProgressIndicator(color: Colors.white)
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.login, color: Colors.white),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'signIntoSystem'.tr,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                decoration: BoxDecoration(
-                                  color: isArabic
-                                      ? Colors.blue
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: Text(
-                                  'arabic'.tr,
-                                  style: TextStyle(
-                                    color: isArabic
-                                        ? Colors.white
-                                        : Colors.grey,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    Divider(),
+                    SizedBox(height: 20),
+
+                    // Footer in Card
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.help_outline,
+                              color: Colors.blueGrey,
+                              size: 20,
+                            ),
+                            SizedBox(width: 5),
+                            Text(
+                              'systemSupport'.tr,
+                              style: TextStyle(
+                                color: Colors.blueGrey,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            children: [
+                              GestureDetector(
+                                onTap: controller.changeLanguage,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: !isArabic
+                                        ? Colors.blue
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  child: Text(
+                                    'english'.tr,
+                                    style: TextStyle(
+                                      color: !isArabic
+                                          ? Colors.white
+                                          : Colors.grey,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: controller.changeLanguage,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isArabic
+                                        ? Colors.blue
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  child: Text(
+                                    'arabic'.tr,
+                                    style: TextStyle(
+                                      color: isArabic
+                                          ? Colors.white
+                                          : Colors.grey,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

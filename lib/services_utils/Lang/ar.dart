@@ -531,4 +531,8 @@ const Map<String, String> ar = {
   'priceHint': '0.00',
   'locationHint': 'Bay 1',
   'addService': 'إضافة خدمة',
+  'Engine & Transmission': 'المحرك والناقل',
+  'Tires & Brakes': 'الإطارات والفرامل',
+  'HVAC Systems': 'أنظمة التدفئة والتهوية',
+  'Body & Detailing': 'الهيكل والتفصيل',
 };

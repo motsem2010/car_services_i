@@ -534,4 +534,8 @@ const Map<String, String> en = {
   'priceHint': '0.00',
   'locationHint': 'Bay 1',
   'addService': 'Add Service',
+  'Engine & Transmission': 'Engine \& Transmission',
+  'Tires & Brakes': 'Tires \& Brakes',
+  'HVAC Systems': 'HVAC Systems',
+  'Body & Detailing': 'Body \& Detailing',
 };

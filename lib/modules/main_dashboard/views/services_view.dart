@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
+import 'package:car_services_i/widgets_cc/custom_dropdown_list_multi.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -464,37 +465,57 @@ class ServicesView extends GetView<DashboardController> {
                 ),
                 SizedBox(height: 16),
 
-                Text(
-                  'category'.tr,
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-                SizedBox(height: 8),
-                Obx(
-                  () => DropdownButtonFormField<String>(
-                    value: selectedCategory.value,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    items:
-                        [
-                              'Engine & Transmission',
-                              'Tires & Brakes',
-                              'HVAC Systems',
-                              'Body & Detailing',
-                            ]
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
-                    onChanged: (val) => selectedCategory.value = val!,
+                // Text(
+                //   'category'.tr,
+                //   style: TextStyle(fontWeight: FontWeight.w500),
+                // ),
+                // SizedBox(height: 8),
+                CustomDropDownWithContHeaderList(
+                  hint: 'category'.tr,
+                  // flexibleHeight: false,
+                  edgeInsets: const EdgeInsets.only(
+                    left: 0,
+                    right: 0,
+                    bottom: 15,
                   ),
+
+                  list: [
+                    'Engine & Transmission'.tr,
+                    'Tires & Brakes'.tr,
+                    'HVAC Systems'.tr,
+                    'Body & Detailing'.tr,
+                  ],
+                  onChange: (val) {
+                    selectedCategory.value = val;
+                  },
                 ),
+
+                // Obx(
+                //   () => DropdownButtonFormField<String>(
+                //     value: selectedCategory.value,
+                //     decoration: InputDecoration(
+                //       border: OutlineInputBorder(
+                //         borderRadius: BorderRadius.circular(8),
+                //       ),
+                //       contentPadding: EdgeInsets.symmetric(
+                //         horizontal: 16,
+                //         vertical: 12,
+                //       ),
+                //     ),
+                //     items:
+                //         [
+                //               'Engine & Transmission'.tr,
+                //               'Tires & Brakes'.tr,
+                //               'HVAC Systems'.tr,
+                //               'Body & Detailing'.tr,
+                //             ]
+                //             .map(
+                //               (e) => DropdownMenuItem(value: e, child: Text(e)),
+                //             )
+                //             .toList(),
+                //     onChanged: (val) => selectedCategory.value = val!,
+                //   ),
+                // ),
                 SizedBox(height: 16),
 
                 Row(
@@ -777,10 +798,10 @@ class ServicesView extends GetView<DashboardController> {
                     ),
                     items:
                         [
-                              'Engine & Transmission',
-                              'Tires & Brakes',
-                              'HVAC Systems',
-                              'Body & Detailing',
+                              'Engine & Transmission'.tr,
+                              'Tires & Brakes'.tr,
+                              'HVAC Systems'.tr,
+                              'Body & Detailing'.tr,
                             ]
                             .map(
                               (e) => DropdownMenuItem(value: e, child: Text(e)),
@@ -798,7 +819,7 @@ class ServicesView extends GetView<DashboardController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Price (\$)',
+                            'Price (JD)',
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                           SizedBox(height: 8),
@@ -832,7 +853,7 @@ class ServicesView extends GetView<DashboardController> {
                           TextField(
                             controller: locationController,
                             decoration: InputDecoration(
-                              hintText: 'Bay 1',
+                              hintText: 'irbid',
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
