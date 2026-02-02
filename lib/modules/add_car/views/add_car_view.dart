@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:car_services_i/modules/add_car/controllers/add_car_controller.dart';
+import 'package:car_services_i/widgets_cc/custom_dropdown_list_multi.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -84,30 +85,77 @@ class AddCarView extends GetView<AddCarController> {
             ),
             SizedBox(height: 20),
 
-            _buildSectionHeader("brandModel".tr.split('&')[0].trim()),
-            _buildDropdown(
-              controller.selectedBrand,
-              controller.brandList,
-              "selectVehicleBrand".tr,
-            ),
+            // _buildSectionHeader("brandModel".tr.split('&')[0].trim()),
+            // _buildDropdown(
+            //   controller.selectedBrand,
+            //   controller.brandList,
+            //   "selectVehicleBrand".tr,
+            // ),
+            CustomDropDownWithContHeaderList(
+              hint: "selectVehicleBrand".tr,
+              // flexibleHeight: false,
+              edgeInsets: const EdgeInsets.only(
+                left: 0,
+                right: 0,
+                bottom: 10,
+                top: 10,
+              ),
 
+              list: controller.brandList,
+
+              onChange: (val) {
+                controller.selectedBrand.value = val;
+              },
+            ),
             _buildSectionHeader("brandModel".tr.split('&')[0].trim()),
             _buildTextField(controller.modelController, "enterVehicleModel".tr),
 
-            _buildSectionHeader("manufacturingYear".tr),
-            _buildDropdown(
-              controller.selectedYear,
-              controller.yearList,
-              "selectYear".tr,
+            // _buildSectionHeader("manufacturingYear".tr),
+            // _buildDropdown(
+            //   controller.selectedYear,
+            //   controller.yearList,
+            //   "selectYear".tr,
+            // ),
+            CustomDropDownWithContHeaderList(
+              hint: "manufacturingYear".tr,
+              // flexibleHeight: false,
+              edgeInsets: const EdgeInsets.only(
+                left: 0,
+                right: 0,
+                bottom: 10,
+                top: 10,
+              ),
+
+              list: controller.yearList,
+
+              onChange: (val) {
+                controller.selectedYear.value = val;
+              },
             ),
 
-            _buildSectionHeader("engineType".tr),
-            _buildDropdown(
-              controller.selectedEngineType,
-              controller.engineTypeList,
-              "selectEngineType".tr,
+            CustomDropDownWithContHeaderList(
+              hint: "engineType".tr,
+              // flexibleHeight: false,
+              edgeInsets: const EdgeInsets.only(
+                left: 0,
+                right: 0,
+                bottom: 10,
+                top: 10,
+              ),
+
+              list: controller.engineTypeList,
+
+              onChange: (val) {
+                controller.selectedEngineType.value = val;
+              },
             ),
 
+            // _buildSectionHeader("engineType".tr),
+            // _buildDropdown(
+            //   controller.selectedEngineType,
+            //   controller.engineTypeList,
+            //   "selectEngineType".tr,
+            // ),
             _buildSectionHeader("vinNumber".tr),
             _buildTextField(controller.vinController, "enterVin".tr),
 
@@ -117,13 +165,28 @@ class AddCarView extends GetView<AddCarController> {
               "enterLicensePlate".tr,
             ),
 
-            _buildSectionHeader("selectVehicleColor".tr),
-            _buildDropdown(
-              controller.selectedColor,
-              controller.colorList,
-              "selectVehicleColor".tr,
-            ),
+            // _buildSectionHeader("selectVehicleColor".tr),
+            // _buildDropdown(
+            //   controller.selectedColor,
+            //   controller.colorList,
+            //   "selectVehicleColor".tr,
+            // ),
+            CustomDropDownWithContHeaderList(
+              hint: "selectVehicleColor".tr,
+              // flexibleHeight: false,
+              edgeInsets: const EdgeInsets.only(
+                left: 0,
+                right: 0,
+                bottom: 10,
+                top: 10,
+              ),
 
+              list: controller.colorList,
+
+              onChange: (val) {
+                controller.selectedColor.value = val;
+              },
+            ),
             SizedBox(height: 30),
             Text(
               "additionalDetails".tr,

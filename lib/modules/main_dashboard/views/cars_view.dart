@@ -1,5 +1,5 @@
 import 'package:car_services_i/models/vehicle_model.dart';
-import 'package:car_services_i/modules/add_car/controllers/add_car_controller.dart';
+import 'package:car_services_i/modules/add_car/bindings/add_car_binding.dart';
 import 'package:car_services_i/modules/add_car/views/add_car_view.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
@@ -108,17 +108,25 @@ class CarsView extends GetView<DashboardController> {
             contentPadding: EdgeInsets.symmetric(vertical: 0),
           ),
         ),
-        // ElevatedButton.icon(
-        //   onPressed: () {
-        //     Get.to(() => AddCarView());
-        //   },
-        //   icon: Icon(Icons.add),
-        //   label: Text('newIntake'.tr),
-        //   style: ElevatedButton.styleFrom(
-        //     backgroundColor: Colors.blue,
-        //     foregroundColor: Colors.white,
-        //   ),
-        // ),
+        SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () {
+              Get.to(() => const AddCarView(), binding: AddCarBinding());
+            },
+            icon: Icon(Icons.add),
+            label: Text('newIntake'.tr),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -265,10 +273,7 @@ class CarsView extends GetView<DashboardController> {
               Spacer(),
               ElevatedButton.icon(
                 onPressed: () {
-                  try {
-                    Get.delete<AddCarController>();
-                  } catch (e) {}
-                  Get.to(() => AddCarView());
+                  Get.to(() => const AddCarView(), binding: AddCarBinding());
                 },
                 icon: Icon(Icons.add),
                 label: Text('newIntake'.tr),
@@ -299,12 +304,11 @@ class CarsView extends GetView<DashboardController> {
                     ),
                     TextButton.icon(
                       onPressed: () {
-                        try {
-                          Get.delete<
-                            AddCarController
-                          >(); // Ensure fresh controller
-                        } catch (e) {}
-                        Get.to(() => AddCarView(), arguments: car);
+                        Get.to(
+                          () => const AddCarView(),
+                          binding: AddCarBinding(),
+                          arguments: car,
+                        );
                       },
                       icon: Icon(Icons.edit, size: 16),
                       label: Text('editDetails'.tr),

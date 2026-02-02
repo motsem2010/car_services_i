@@ -1,6 +1,9 @@
+import 'package:flutter/widgets.dart';
+
 class SubService {
-  final String name;
-  final bool included;
+  String name;
+  bool included;
+  // TextEditingController textEditingController = TextEditingController();
 
   SubService({required this.name, required this.included});
 

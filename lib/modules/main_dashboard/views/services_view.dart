@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
+import 'package:car_services_i/services_utils/translation_service.dart';
 import 'package:car_services_i/widgets_cc/custom_dropdown_list_multi.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -205,7 +206,7 @@ class ServicesView extends GetView<DashboardController> {
                 crossAxisCount: 3,
                 crossAxisSpacing: 20,
                 mainAxisSpacing: 20,
-                childAspectRatio: 0.85,
+                childAspectRatio: 1.0,
               ),
               itemCount: filteredServices.length,
               itemBuilder: (context, index) {
@@ -299,12 +300,20 @@ class ServicesView extends GetView<DashboardController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  service.nameEn,
+                  TranslationService().isLocaleArabic()
+                      ? service.nameAr
+                      : service.nameEn,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 4),
+                Text(
+                  service.category,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(
                   '${service.subServices.length} ${service.subServices.length != 1 ? 'subServicesIncluded'.tr : 'subServiceIncluded'.tr}',
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
@@ -347,7 +356,7 @@ class ServicesView extends GetView<DashboardController> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '\$${service.price.toStringAsFixed(2)}',
+                      'JD ${service.price.toStringAsFixed(2)}',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -393,6 +402,7 @@ class ServicesView extends GetView<DashboardController> {
     final priceController = TextEditingController();
     final locationController = TextEditingController();
     final selectedCategory = 'Engine & Transmission'.obs;
+    final subServicesList = <Map<String, dynamic>>[].obs;
     final isActive = true.obs;
     final selectedImagePath = Rxn<String>();
     final ImagePicker picker = ImagePicker();
@@ -594,6 +604,86 @@ class ServicesView extends GetView<DashboardController> {
                 ),
                 SizedBox(height: 16),
 
+                // Sub-Services Section
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'subServicesIncluded'.tr,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.add_circle, color: Colors.blue),
+                      onPressed: () {
+                        subServicesList.add({
+                          'name': '',
+                          'included': true,
+                          'controller': TextEditingController(),
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8),
+                Obx(
+                  () => Column(
+                    children: subServicesList.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final subService = entry.value;
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: subService['controller'],
+                                decoration: InputDecoration(
+                                  hintText: 'Sub-service name',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 12,
+                                  ),
+                                ),
+                                onChanged: (val) {
+                                  subService['name'] = val;
+                                },
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Text('included'.tr),
+                            Switch(
+                              value: subService['included'] ?? true,
+                              onChanged: (val) {
+                                subServicesList[index]['included'] = val;
+                                subServicesList.refresh();
+                              },
+                              activeColor: Colors.blue,
+                            ),
+
+                            IconButton(
+                              icon: Icon(
+                                Icons.delete,
+                                color: Colors.red,
+                                size: 20,
+                              ),
+                              onPressed: () {
+                                subServicesList.removeAt(index);
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+                SizedBox(height: 16),
+
                 Text(
                   'serviceImage'.tr,
                   style: TextStyle(fontWeight: FontWeight.w500),
@@ -656,6 +746,23 @@ class ServicesView extends GetView<DashboardController> {
                       onPressed: () {
                         if (nameEnController.text.isNotEmpty &&
                             priceController.text.isNotEmpty) {
+                          List<SubService> _subServices = [];
+                          subServicesList.asMap().entries.forEach((e) {
+                            //  final index = e.key;
+                            final subService = e.value;
+                            if (subService['name'] != null &&
+                                subService['name']
+                                    .toString()
+                                    .trim()
+                                    .isNotEmpty) {
+                              _subServices.add(
+                                SubService(
+                                  name: subService['name'],
+                                  included: subService['included'],
+                                ),
+                              );
+                            }
+                          });
                           final newService = Service(
                             id: DateTime.now().millisecondsSinceEpoch
                                 .toString(),
@@ -665,7 +772,7 @@ class ServicesView extends GetView<DashboardController> {
                                 selectedImagePath.value ??
                                 'assets/images/placeholder.jpg',
                             category: selectedCategory.value,
-                            subServices: [],
+                            subServices: _subServices,
                             price: double.tryParse(priceController.text) ?? 0.0,
                             location: locationController.text,
                             isActive: isActive.value,
@@ -782,34 +889,54 @@ class ServicesView extends GetView<DashboardController> {
                 ),
                 SizedBox(height: 16),
 
-                Text('Category', style: TextStyle(fontWeight: FontWeight.w500)),
-                SizedBox(height: 8),
-                Obx(
-                  () => DropdownButtonFormField<String>(
-                    value: selectedCategory.value,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    items:
-                        [
-                              'Engine & Transmission'.tr,
-                              'Tires & Brakes'.tr,
-                              'HVAC Systems'.tr,
-                              'Body & Detailing'.tr,
-                            ]
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
-                    onChanged: (val) => selectedCategory.value = val!,
+                // Text('Category', style: TextStyle(fontWeight: FontWeight.w500)),
+                // SizedBox(height: 8),
+                CustomDropDownWithContHeaderList(
+                  hint: 'category'.tr,
+                  // flexibleHeight: false,
+                  edgeInsets: const EdgeInsets.only(
+                    left: 0,
+                    right: 0,
+                    bottom: 15,
                   ),
+
+                  list: [
+                    'Engine & Transmission'.tr,
+                    'Tires & Brakes'.tr,
+                    'HVAC Systems'.tr,
+                    'Body & Detailing'.tr,
+                  ],
+                  onChange: (val) {
+                    selectedCategory.value = val;
+                  },
                 ),
+
+                // Obx(
+                //   () => DropdownButtonFormField<String>(
+                //     value: selectedCategory.value,
+                //     decoration: InputDecoration(
+                //       border: OutlineInputBorder(
+                //         borderRadius: BorderRadius.circular(8),
+                //       ),
+                //       contentPadding: EdgeInsets.symmetric(
+                //         horizontal: 16,
+                //         vertical: 12,
+                //       ),
+                //     ),
+                //     items:
+                //         [
+                //               'Engine & Transmission'.tr,
+                //               'Tires & Brakes'.tr,
+                //               'HVAC Systems'.tr,
+                //               'Body & Detailing'.tr,
+                //             ]
+                //             .map(
+                //               (e) => DropdownMenuItem(value: e, child: Text(e)),
+                //             )
+                //             .toList(),
+                //     onChanged: (val) => selectedCategory.value = val!,
+                //   ),
+                // ),
                 SizedBox(height: 16),
 
                 Row(
