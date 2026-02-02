@@ -1,38 +1,8 @@
 import 'package:car_services_i/models/vehicle_model.dart';
+import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:get/get.dart';
 // import 'package:car_services_i/services_utils/sqlite_helper.dart'; // Ensure import
-
-class SubService {
-  final String name;
-  final bool included;
-
-  SubService({required this.name, required this.included});
-}
-
-class Service {
-  final String id;
-  final String nameEn;
-  final String nameAr;
-  final String imagePath;
-  final String category;
-  final List<SubService> subServices;
-  final double price;
-  final String location;
-  final bool isActive;
-
-  Service({
-    required this.id,
-    required this.nameEn,
-    required this.nameAr,
-    required this.imagePath,
-    required this.category,
-    required this.subServices,
-    required this.price,
-    required this.location,
-    required this.isActive,
-  });
-}
 
 class DashboardController extends GetxController {
   var selectedTab = 0.obs;

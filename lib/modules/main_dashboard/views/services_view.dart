@@ -4,6 +4,7 @@ import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_cont
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:car_services_i/models/services_model.dart';
 
 class ServicesView extends GetView<DashboardController> {
   const ServicesView({Key? key}) : super(key: key);
