@@ -53,7 +53,14 @@ class SqliteHelper {
         Purchase_Mileage INTEGER,
         Sold_Date TEXT,
         Sold_Price REAL,
-        Sold_Mileage INTEGER
+        Sold_Mileage INTEGER,
+        Owner_Name TEXT,
+        Status TEXT,
+        Image_Path TEXT,
+        Time_Text TEXT,
+        Manufacturing_Year TEXT,
+        Engine_Type TEXT,
+        Last_Service_Date TEXT
       )
     ''');
 

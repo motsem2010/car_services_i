@@ -1,3 +1,4 @@
+import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,20 +26,33 @@ class AddCarController extends GetxController {
 
   // Dropdown Data
   final brandList = [
-    'Toyota',
-    'Honda',
-    'Ford',
-    'Chevrolet',
-    'BMW',
-    'Mercedes',
     'Audi',
-    'Tesla',
-    'Nissan',
+    'Bentley',
+    'BMW',
+    'Chevrolet',
+    'Ferrari',
+    'Ford',
+    'Honda',
     'Hyundai',
+    'Jaguar',
+    'Kia',
+    'Lamborghini',
+    'Land Rover',
+    'Lexus',
+    'Maserati',
+    'Mazda',
+    'Mercedes',
+    'Nissan',
+    'Porsche',
+    'Rolls-Royce',
+    'Subaru',
+    'Tesla',
+    'Toyota',
+    'Volkswagen',
   ];
 
   final yearList = List.generate(
-    30,
+    50,
     (index) => (DateTime.now().year - index).toString(),
   );
 
@@ -89,11 +103,11 @@ class AddCarController extends GetxController {
       return;
     }
 
-    final newCar = Car(
-      id: DateTime.now().millisecondsSinceEpoch.toString(), // Mock ID
-      brand: selectedBrand.value!,
+    final newCar = VehicleModel(
+      id: DateTime.now().millisecondsSinceEpoch, // Mock ID
+      make: selectedBrand.value!,
       model: modelController.text,
-      licensePlate: licensePlateController.text,
+      licensePlateNumber: licensePlateController.text,
       ownerName: ownerNameController.text,
       status: 'ACTIVE', // Default status
       imagePath: selectedImagePath.value ?? 'assets/images/placeholder_car.png',

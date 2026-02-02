@@ -1,3 +1,4 @@
+import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/modules/add_car/views/add_car_view.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ class CarsView extends GetView<DashboardController> {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      '12 Active',
+                      '${controller.cars.length} Active',
                       style: TextStyle(fontSize: 10, color: Colors.grey[700]),
                     ),
                   ),
@@ -88,7 +89,7 @@ class CarsView extends GetView<DashboardController> {
     );
   }
 
-  Widget _buildCarCard(Car car) {
+  Widget _buildCarCard(VehicleModel car) {
     return Obx(() {
       final isSelected = controller.selectedCar.value?.id == car.id;
       return GestureDetector(
@@ -125,7 +126,7 @@ class CarsView extends GetView<DashboardController> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Image.asset(
-                      car.imagePath,
+                      car.imagePath ?? '',
                       errorBuilder: (_, __, ___) => Icon(Icons.directions_car),
                     ),
                   ),
@@ -135,17 +136,17 @@ class CarsView extends GetView<DashboardController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${car.brand} ${car.model}",
+                          "${car.make} ${car.model}",
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          car.licensePlate,
+                          car.licensePlateNumber ?? '',
                           style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
                       ],
                     ),
                   ),
-                  _buildStatusTag(car.status),
+                  _buildStatusTag(car.status ?? ''),
                 ],
               ),
               SizedBox(height: 10),
@@ -153,11 +154,11 @@ class CarsView extends GetView<DashboardController> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Owner: ${car.ownerName}",
+                    "Owner: ${car.ownerName ?? 'Unknown'}",
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   Text(
-                    car.timeText,
+                    car.timeText ?? '',
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
@@ -209,7 +210,7 @@ class CarsView extends GetView<DashboardController> {
     );
   }
 
-  Widget _buildCarDetails(Car car) {
+  Widget _buildCarDetails(VehicleModel car) {
     return Column(
       children: [
         // Tabs Header
@@ -275,19 +276,25 @@ class CarsView extends GetView<DashboardController> {
                   children: [
                     _buildInfoItem(
                       'brandModel'.tr,
-                      "${car.brand} ${car.model} ${car.id}",
+                      "${car.make} ${car.model} ${car.id}",
                     ),
-                    _buildInfoItem('licensePlate'.tr, car.licensePlate),
+                    _buildInfoItem(
+                      'licensePlate'.tr,
+                      car.licensePlateNumber ?? '',
+                    ),
                     _buildInfoItem(
                       'wpOwnerName'.tr,
-                      car.ownerName,
+                      car.ownerName ?? 'Unknown',
                     ), // Using existing 'wpOwnerName' key for Owner Name
                     _buildInfoItem(
                       'manufacturingYear'.tr,
-                      car.manufacturingYear,
+                      car.manufacturingYear ?? '',
                     ),
-                    _buildInfoItem('engineType'.tr, car.engineType),
-                    _buildInfoItem('lastServiceDate'.tr, car.lastServiceDate),
+                    _buildInfoItem('engineType'.tr, car.engineType ?? ''),
+                    _buildInfoItem(
+                      'lastServiceDate'.tr,
+                      car.lastServiceDate ?? '',
+                    ),
                   ],
                 ),
                 SizedBox(height: 20),
@@ -300,7 +307,7 @@ class CarsView extends GetView<DashboardController> {
                   ),
                 ),
                 Text(
-                  car.vinNumber,
+                  car.vinNumber ?? '',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -368,15 +375,16 @@ class CarsView extends GetView<DashboardController> {
                   isHeader: true,
                 ),
                 Divider(),
-                if (car.serviceHistory.isNotEmpty)
-                  ...car.serviceHistory
+                if (car.serviceHistory != null &&
+                    car.serviceHistory!.isNotEmpty)
+                  ...car.serviceHistory!
                       .map(
                         (s) => _buildHistoryRow(
-                          s.date,
-                          s.type,
-                          s.cost,
-                          s.paid,
-                          s.debt,
+                          s.date ?? '',
+                          s.type ?? '',
+                          s.cost ?? '',
+                          s.paid ?? '',
+                          s.debt ?? '',
                           'Print',
                         ),
                       )

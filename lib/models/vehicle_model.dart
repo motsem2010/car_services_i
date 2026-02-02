@@ -13,6 +13,15 @@ class VehicleModel {
   DateTime? soldDate;
   double? soldPrice;
   int? soldMileage;
+  String? ownerName;
+  String? status;
+  String? imagePath;
+  String? timeText;
+  String? manufacturingYear;
+  String? engineType;
+  String? lastServiceDate;
+
+  List<ServiceRecord>? serviceHistory;
 
   VehicleModel({
     this.id,
@@ -29,6 +38,14 @@ class VehicleModel {
     this.soldDate,
     this.soldPrice,
     this.soldMileage,
+    this.ownerName,
+    this.status,
+    this.imagePath,
+    this.timeText,
+    this.manufacturingYear,
+    this.engineType,
+    this.lastServiceDate,
+    this.serviceHistory,
   });
 
   VehicleModel.fromJson(Map<String, dynamic> json) {
@@ -50,6 +67,19 @@ class VehicleModel {
         : null;
     soldPrice = double.tryParse(json['Sold_Price']?.toString() ?? '');
     soldMileage = int.tryParse(json['Sold_Mileage']?.toString() ?? '');
+    ownerName = json['Owner_Name'];
+    status = json['Status'];
+    imagePath = json['Image_Path'];
+    timeText = json['Time_Text'];
+    manufacturingYear = json['Manufacturing_Year'];
+    engineType = json['Engine_Type'];
+    lastServiceDate = json['Last_Service_Date'];
+    if (json['Service_History'] != null) {
+      serviceHistory = <ServiceRecord>[];
+      json['Service_History'].forEach((v) {
+        serviceHistory!.add(ServiceRecord.fromJson(v));
+      });
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -68,6 +98,53 @@ class VehicleModel {
     data['Sold_Date'] = soldDate?.toIso8601String();
     data['Sold_Price'] = soldPrice;
     data['Sold_Mileage'] = soldMileage;
+    data['Owner_Name'] = ownerName;
+    data['Status'] = status;
+    data['Image_Path'] = imagePath;
+    data['Time_Text'] = timeText;
+    data['Manufacturing_Year'] = manufacturingYear;
+    data['Engine_Type'] = engineType;
+    data['Last_Service_Date'] = lastServiceDate;
+    if (serviceHistory != null) {
+      data['Service_History'] = serviceHistory!.map((v) => v.toJson()).toList();
+    }
+    return data;
+  }
+}
+
+class ServiceRecord {
+  String? date;
+  String? type;
+  String? cost;
+  String? paid;
+  String? debt;
+  List<String>? tags;
+
+  ServiceRecord({
+    this.date,
+    this.type,
+    this.cost,
+    this.paid,
+    this.debt,
+    this.tags,
+  });
+
+  ServiceRecord.fromJson(Map<String, dynamic> json) {
+    date = json['Date'];
+    type = json['Type'];
+    cost = json['Cost'];
+    paid = json['Paid'];
+    debt = json['Debt'];
+    // tags = json['Tags']; // Handle list string parsing if needed
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['Date'] = date;
+    data['Type'] = type;
+    data['Cost'] = cost;
+    data['Paid'] = paid;
+    data['Debt'] = debt;
     return data;
   }
 }

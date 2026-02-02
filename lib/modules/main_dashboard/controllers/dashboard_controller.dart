@@ -1,55 +1,5 @@
+import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:get/get.dart';
-
-class Car {
-  final String id;
-  final String brand;
-  final String model;
-  final String licensePlate;
-  final String ownerName;
-  final String
-  status; // 'Active', 'In Service', 'Ready', 'Debt Pending', 'Completed'
-  final String imagePath;
-  final String timeText; // e.g., "2h ago"
-  final String manufacturingYear;
-  final String engineType;
-  final String lastServiceDate;
-  final String vinNumber;
-  final List<ServiceRecord> serviceHistory;
-
-  Car({
-    required this.id,
-    required this.brand,
-    required this.model,
-    required this.licensePlate,
-    required this.ownerName,
-    required this.status,
-    required this.imagePath,
-    required this.timeText,
-    required this.manufacturingYear,
-    required this.engineType,
-    required this.lastServiceDate,
-    required this.vinNumber,
-    required this.serviceHistory,
-  });
-}
-
-class ServiceRecord {
-  final String date;
-  final String type;
-  final String cost;
-  final String paid;
-  final String debt;
-  final List<String> tags;
-
-  ServiceRecord({
-    required this.date,
-    required this.type,
-    required this.cost,
-    required this.paid,
-    required this.debt,
-    required this.tags,
-  });
-}
 
 class SubService {
   final String name;
@@ -86,8 +36,8 @@ class DashboardController extends GetxController {
   var selectedTab = 0.obs;
   var searchQuery = ''.obs;
 
-  var cars = <Car>[].obs;
-  var selectedCar = Rxn<Car>();
+  var cars = <VehicleModel>[].obs;
+  var selectedCar = Rxn<VehicleModel>();
 
   var services = <Service>[].obs;
   var selectedCategory = 'allServices'.obs;
@@ -103,17 +53,17 @@ class DashboardController extends GetxController {
     selectedTab.value = index;
   }
 
-  void selectCar(Car car) {
+  void selectCar(VehicleModel car) {
     selectedCar.value = car;
   }
 
   void loadMockData() {
     cars.value = [
-      Car(
-        id: '1',
-        brand: 'Toyota',
+      VehicleModel(
+        id: 1,
+        make: 'Toyota',
         model: 'Camry',
-        licensePlate: 'ABC-1234',
+        licensePlateNumber: 'ABC-1234',
         ownerName: 'John Doe',
         status: 'IN SERVICE',
         imagePath: 'assets/images/camry.png',
@@ -133,11 +83,11 @@ class DashboardController extends GetxController {
           ),
         ],
       ),
-      Car(
-        id: '2',
-        brand: 'Honda',
+      VehicleModel(
+        id: 2,
+        make: 'Honda',
         model: 'Civic',
-        licensePlate: 'XYZ-5678',
+        licensePlateNumber: 'XYZ-5678',
         ownerName: 'Jane Smith',
         status: 'READY',
         imagePath: 'assets/images/civic.png',
@@ -148,11 +98,11 @@ class DashboardController extends GetxController {
         vinNumber: '1HGFC74382L09876',
         serviceHistory: [],
       ),
-      Car(
-        id: '3',
-        brand: 'Ford',
+      VehicleModel(
+        id: 3,
+        make: 'Ford',
         model: 'F-150',
-        licensePlate: 'TRK-9012',
+        licensePlateNumber: 'TRK-9012',
         ownerName: 'Mike Ross',
         status: 'DEBT PENDING',
         imagePath: 'assets/images/f150.png',
@@ -163,11 +113,11 @@ class DashboardController extends GetxController {
         vinNumber: '1FTFW1E52KFA45678',
         serviceHistory: [],
       ),
-      Car(
-        id: '4',
-        brand: 'Tesla',
+      VehicleModel(
+        id: 4,
+        make: 'Tesla',
         model: 'Model 3',
-        licensePlate: 'EV-4422',
+        licensePlateNumber: 'EV-4422',
         ownerName: 'Sarah Connor',
         status: 'COMPLETED',
         imagePath: 'assets/images/tesla.png',
@@ -278,7 +228,7 @@ class DashboardController extends GetxController {
     services.removeWhere((s) => s.id == serviceId);
   }
 
-  void addCar(Car car) {
+  void addCar(VehicleModel car) {
     cars.add(car);
     selectedCar.value = car;
   }

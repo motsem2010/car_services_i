@@ -43,6 +43,10 @@ class SqliteVehiclesController extends GetxController {
         licensePlateNumber: 'MOCK-001',
         vinNumber: 'VIN1234567890',
         purchasePrice: 20000.0,
+        ownerName: 'Alice Johnson',
+        status: 'Active',
+        manufacturingYear: '2022',
+        engineType: 'Hybrid',
       ),
       VehicleModel(
         make: 'Honda',
@@ -52,6 +56,10 @@ class SqliteVehiclesController extends GetxController {
         licensePlateNumber: 'MOCK-002',
         vinNumber: 'VIN0987654321',
         purchasePrice: 22000.0,
+        ownerName: 'Bob Smith',
+        status: 'Service Due',
+        manufacturingYear: '2021',
+        engineType: 'Petrol',
       ),
       VehicleModel(
         make: 'Ford',
@@ -61,6 +69,10 @@ class SqliteVehiclesController extends GetxController {
         licensePlateNumber: 'MOCK-003',
         vinNumber: 'VIN1122334455',
         purchasePrice: 18000.0,
+        ownerName: 'Charlie Brown',
+        status: 'Sold',
+        manufacturingYear: '2020',
+        engineType: 'Diesel',
       ),
     ];
 
