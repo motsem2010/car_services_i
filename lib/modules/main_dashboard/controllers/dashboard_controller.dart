@@ -1,6 +1,7 @@
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
+import 'package:car_services_i/models/services_record.dart';
 import 'package:get/get.dart';
 // import 'package:car_services_i/services_utils/sqlite_helper.dart'; // Ensure import
 
@@ -12,6 +13,7 @@ class DashboardController extends GetxController {
   var selectedCar = Rxn<VehicleModel>();
 
   var services = <Service>[].obs;
+  var carServiceHistory = <ServiceRecord>[].obs;
   var selectedCategory = 'allServices'.obs;
   var serviceSearchQuery = ''.obs;
 
@@ -27,6 +29,19 @@ class DashboardController extends GetxController {
 
   void selectCar(VehicleModel car) {
     selectedCar.value = car;
+    if (car.id != null) {
+      loadServiceHistory(car.id!);
+    }
+  }
+
+  Future<void> loadServiceHistory(int carId) async {
+    try {
+      final history = await SqliteHelper.getServiceRecordsByVehicleId(carId);
+      carServiceHistory.assignAll(history);
+    } catch (e) {
+      print("Error loading service history: $e");
+      carServiceHistory.clear();
+    }
   }
 
   Future<void> loadCarsFromSqlite() async {
@@ -35,6 +50,9 @@ class DashboardController extends GetxController {
       cars.assignAll(dbCars);
       if (cars.isNotEmpty) {
         selectedCar.value = cars[0];
+        if (cars[0].id != null) {
+          loadServiceHistory(cars[0].id!);
+        }
       } else {
         selectedCar.value = null; // Clear if no cars
       }
@@ -53,12 +71,14 @@ class DashboardController extends GetxController {
     }
   }
 
-  Future<void> addService(Service service) async {
+  Future<int> addService(Service service) async {
     try {
-      await SqliteHelper.insertService(service);
+      int _res = await SqliteHelper.insertService(service);
       await loadServicesData();
+      return _res;
     } catch (e) {
       print("Error adding service: $e");
+      return -1;
     }
   }
 
@@ -73,7 +93,7 @@ class DashboardController extends GetxController {
     }
   }
 
-  Future<void> toggleServiceStatus(String serviceId) async {
+  Future<void> toggleServiceStatus(int serviceId) async {
     try {
       final service = services.firstWhereOrNull((s) => s.id == serviceId);
       if (service != null) {
@@ -96,7 +116,7 @@ class DashboardController extends GetxController {
     }
   }
 
-  Future<void> deleteService(String serviceId) async {
+  Future<void> deleteService(int serviceId) async {
     try {
       await SqliteHelper.deleteService(serviceId);
       await loadServicesData();

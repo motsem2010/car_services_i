@@ -20,7 +20,7 @@ class SubService {
 }
 
 class Service {
-  final String id;
+  final int id;
   final String nameEn;
   final String nameAr;
   final String imagePath;
@@ -44,7 +44,7 @@ class Service {
 
   factory Service.fromJson(Map<String, dynamic> json) {
     return Service(
-      id: json['id'] ?? '',
+      id: json['id'] ?? -1,
       nameEn: json['nameEn'] ?? '',
       nameAr: json['nameAr'] ?? '',
       imagePath: json['imagePath'] ?? '',
@@ -62,7 +62,7 @@ class Service {
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      // 'id': id,
       'nameEn': nameEn,
       'nameAr': nameAr,
       'imagePath': imagePath,

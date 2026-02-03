@@ -245,7 +245,7 @@ class ServicesView extends GetView<DashboardController> {
                   color: Colors.grey[300],
                   borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                   image: DecorationImage(
-                    image: AssetImage(service.imagePath),
+                    image: FileImage(File(service.imagePath)),
                     fit: BoxFit.cover,
                     onError: (_, __) {},
                   ),
@@ -401,7 +401,7 @@ class ServicesView extends GetView<DashboardController> {
     final nameArController = TextEditingController();
     final priceController = TextEditingController();
     final locationController = TextEditingController();
-    final selectedCategory = 'Engine & Transmission'.obs;
+    final selectedCategory = ('Engine & Transmission').obs;
     final subServicesList = <Map<String, dynamic>>[].obs;
     final isActive = true.obs;
     final selectedImagePath = Rxn<String>();
@@ -743,7 +743,7 @@ class ServicesView extends GetView<DashboardController> {
                     ),
                     SizedBox(width: 12),
                     ElevatedButton(
-                      onPressed: () {
+                      onPressed: () async {
                         if (nameEnController.text.isNotEmpty &&
                             priceController.text.isNotEmpty) {
                           List<SubService> _subServices = [];
@@ -764,8 +764,7 @@ class ServicesView extends GetView<DashboardController> {
                             }
                           });
                           final newService = Service(
-                            id: DateTime.now().millisecondsSinceEpoch
-                                .toString(),
+                            id: DateTime.now().millisecondsSinceEpoch,
                             nameEn: nameEnController.text,
                             nameAr: nameArController.text,
                             imagePath:
@@ -777,17 +776,31 @@ class ServicesView extends GetView<DashboardController> {
                             location: locationController.text,
                             isActive: isActive.value,
                           );
-                          controller.addService(newService);
-                          Get.back();
-                          Get.snackbar(
-                            'success'.tr,
-                            'serviceAdded'.tr,
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: Colors.green.withValues(
-                              alpha: 0.1,
-                            ),
-                            colorText: Colors.green,
-                          );
+                          int res = await controller.addService(newService);
+                          debugPrint('res $res');
+                          if (res > 0) {
+                            Get.back();
+                            Get.snackbar(
+                              'success'.tr,
+                              'serviceAdded'.tr,
+                              snackPosition: SnackPosition.BOTTOM,
+                              backgroundColor: Colors.green.withValues(
+                                alpha: 0.1,
+                              ),
+                              colorText: Colors.green,
+                            );
+                          } else {
+                            Get.back();
+                            Get.snackbar(
+                              'error'.tr,
+                              'serviceAdded'.tr,
+                              snackPosition: SnackPosition.BOTTOM,
+                              backgroundColor: Colors.red.withValues(
+                                alpha: 0.1,
+                              ),
+                              colorText: Colors.red,
+                            );
+                          }
                         }
                       },
                       child: Text('addService'.tr),

@@ -87,7 +87,7 @@ class SqliteHelper {
     // Create Services Table
     await db.execute('''
       CREATE TABLE Services (
-        id TEXT PRIMARY KEY,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         nameEn TEXT,
         nameAr TEXT,
         imagePath TEXT,
@@ -199,7 +199,7 @@ class SqliteHelper {
     return await db.insert(
       'Services',
       data,
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      conflictAlgorithm: ConflictAlgorithm.fail,
     );
   }
 
@@ -222,7 +222,7 @@ class SqliteHelper {
     }).toList();
   }
 
-  static Future<int> deleteService(String id) async {
+  static Future<int> deleteService(int id) async {
     final db = await database;
     return await db.delete('Services', where: 'id = ?', whereArgs: [id]);
   }
@@ -237,6 +237,18 @@ class SqliteHelper {
   static Future<List<ServiceRecord>> getServiceRecords() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('ServiceRecords');
+    return maps.map((e) => ServiceRecord.fromJson(e)).toList();
+  }
+
+  static Future<List<ServiceRecord>> getServiceRecordsByVehicleId(
+    int vehicleId,
+  ) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'ServiceRecords',
+      where: 'Vehicle_ID = ?',
+      whereArgs: [vehicleId],
+    );
     return maps.map((e) => ServiceRecord.fromJson(e)).toList();
   }
 
