@@ -1,6 +1,7 @@
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/modules/add_car/bindings/add_car_binding.dart';
 import 'package:car_services_i/modules/add_car/views/add_car_view.dart';
+import 'package:car_services_i/modules/add_service_car/views/add_service_car_view.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -408,10 +409,22 @@ class CarsView extends GetView<DashboardController> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: () {},
-                      icon: Icon(Icons.filter_list),
-                      label: Text('Filter History'),
+                    Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () {},
+                          icon: Icon(Icons.filter_list),
+                          label: Text('Filter History'),
+                        ),
+                        SizedBox(width: 10),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            Get.to(() => AddServiceCarView(car: car));
+                          },
+                          icon: Icon(Icons.add),
+                          label: Text('New Service'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
