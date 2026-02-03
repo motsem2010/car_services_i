@@ -1,3 +1,4 @@
+import 'package:car_services_i/services_utils/translation_service.dart';
 import 'package:flutter/widgets.dart';
 
 class SubService {
@@ -72,5 +73,10 @@ class Service {
       'location': location,
       'isActive': isActive,
     };
+  }
+
+  @override
+  String toString() {
+    return TranslationService().isLocaleArabic() ? nameAr : nameEn;
   }
 }

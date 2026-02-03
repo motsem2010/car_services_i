@@ -117,7 +117,22 @@ class SqliteHelper {
         Owner_Name TEXT,
         Subservices_ID INTEGER,
         Subservices_Name_En TEXT,
-        Subservices_Name_Ar TEXT
+        Subservices_Name_Ar TEXT,
+        Invoice_ID INTEGER
+      )
+    ''');
+
+    // Create Invoices Table
+    await db.execute('''
+      CREATE TABLE Invoices (
+        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        Date TEXT,
+        Invoice_Number TEXT,
+        Tax_Number TEXT,
+        Total_Amount REAL,
+        Discount_Amount REAL,
+        Notes TEXT,
+        Vehicle_ID INTEGER
       )
     ''');
 

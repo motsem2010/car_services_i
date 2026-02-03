@@ -4,6 +4,7 @@ import 'package:car_services_i/modules/add_service_car/controllers/add_service_c
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_record.dart';
 import 'package:car_services_i/models/services_model.dart';
+import 'package:path/path.dart';
 
 class AddServiceCarView extends StatelessWidget {
   final VehicleModel car;
@@ -136,6 +137,7 @@ class AddServiceCarView extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
+                      flex: 1,
                       child: OutlinedButton.icon(
                         onPressed: () =>
                             _showAddServiceDialog(context, controller),
@@ -148,6 +150,7 @@ class AddServiceCarView extends StatelessWidget {
                     ),
                     SizedBox(width: 16),
                     Expanded(
+                      flex: 1,
                       child: ElevatedButton.icon(
                         onPressed: () => controller.saveInvoice(),
                         icon: Icon(Icons.save),
@@ -157,6 +160,7 @@ class AddServiceCarView extends StatelessWidget {
                         ),
                       ),
                     ),
+                    Spacer(flex: 2),
                   ],
                 ),
               ],
@@ -222,7 +226,7 @@ class AddServiceCarView extends StatelessWidget {
                   decoration: InputDecoration(
                     labelText: "Cost",
                     border: OutlineInputBorder(),
-                    suffixText: "\$",
+                    suffixText: "JD",
                   ),
                 ),
                 SizedBox(height: 16),
@@ -232,9 +236,9 @@ class AddServiceCarView extends StatelessWidget {
                   controller: paidController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: "Paid",
+                    labelText: "Paid".tr,
                     border: OutlineInputBorder(),
-                    suffixText: "\$",
+                    suffixText: "JD",
                   ),
                 ),
                 SizedBox(height: 16),
@@ -244,11 +248,11 @@ class AddServiceCarView extends StatelessWidget {
                   controller: debtController,
                   readOnly: true,
                   decoration: InputDecoration(
-                    labelText: "Debt",
+                    labelText: "Debt".tr,
                     border: OutlineInputBorder(),
                     filled: true,
                     fillColor: Colors.grey[100],
-                    suffixText: "\$",
+                    suffixText: "JD",
                   ),
                 ),
               ],
@@ -273,9 +277,10 @@ class AddServiceCarView extends StatelessWidget {
                 service_id: selectedService!.id, // Assuming ID is int
                 service_name_en: selectedService!.nameEn,
                 service_name_ar: selectedService!.nameAr,
+                vehicle_id: car.id,
                 // Add other fields as needed
               );
-
+              debugPrint(record.toJson().toString());
               controller.addRecord(record);
               Get.back();
             },
