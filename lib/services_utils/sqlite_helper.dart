@@ -271,4 +271,57 @@ class SqliteHelper {
     final db = await database;
     return await db.delete('ServiceRecords', where: 'ID = ?', whereArgs: [id]);
   }
+
+  // --- CRUD Operations for Invoices ---
+
+  static Future<int> insertInvoice(Map<String, dynamic> invoiceData) async {
+    final db = await database;
+    return await db.insert('Invoices', invoiceData);
+  }
+
+  static Future<List<Map<String, dynamic>>> getInvoices() async {
+    final db = await database;
+    return await db.query('Invoices', orderBy: 'Date DESC');
+  }
+
+  static Future<List<Map<String, dynamic>>> getInvoicesByVehicleId(
+    int vehicleId,
+  ) async {
+    final db = await database;
+    return await db.query(
+      'Invoices',
+      where: 'Vehicle_ID = ?',
+      whereArgs: [vehicleId],
+      orderBy: 'Date DESC',
+    );
+  }
+
+  static Future<Map<String, dynamic>?> getInvoiceById(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'Invoices',
+      where: 'ID = ?',
+      whereArgs: [id],
+    );
+    return maps.isNotEmpty ? maps.first : null;
+  }
+
+  static Future<List<ServiceRecord>> getServiceRecordsByInvoiceId(
+    int invoiceId,
+  ) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'ServiceRecords',
+      where: 'Invoice_ID = ?',
+      whereArgs: [invoiceId],
+    );
+    return maps.map((e) => ServiceRecord.fromJson(e)).toList();
+  }
+
+  static Future<int> deleteInvoice(int id) async {
+    final db = await database;
+    // Also delete related service records
+    await db.delete('ServiceRecords', where: 'Invoice_ID = ?', whereArgs: [id]);
+    return await db.delete('Invoices', where: 'ID = ?', whereArgs: [id]);
+  }
 }

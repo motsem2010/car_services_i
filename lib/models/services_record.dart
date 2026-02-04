@@ -15,6 +15,7 @@ class ServiceRecord {
   int? subservices_id;
   String? subservices_name_en;
   String? subservices_name_ar;
+  int? invoiceId; // Link to parent invoice
 
   ServiceRecord({
     this.id,
@@ -33,6 +34,7 @@ class ServiceRecord {
     this.subservices_id,
     this.subservices_name_en,
     this.subservices_name_ar,
+    this.invoiceId,
   });
 
   ServiceRecord.fromJson(Map<String, dynamic> json) {
@@ -54,6 +56,7 @@ class ServiceRecord {
     subservices_id = json['Subservices_ID'];
     subservices_name_en = json['Subservices_Name_En'];
     subservices_name_ar = json['Subservices_Name_Ar'];
+    invoiceId = json['Invoice_ID'];
   }
 
   Map<String, dynamic> toJson() {
@@ -74,6 +77,7 @@ class ServiceRecord {
     data['Subservices_ID'] = subservices_id;
     data['Subservices_Name_En'] = subservices_name_en;
     data['Subservices_Name_Ar'] = subservices_name_ar;
+    data['Invoice_ID'] = invoiceId;
     return data;
   }
 }

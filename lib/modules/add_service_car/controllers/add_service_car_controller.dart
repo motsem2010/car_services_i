@@ -47,15 +47,41 @@ class AddServiceCarController extends GetxController {
   }
 
   Future<void> saveInvoice() async {
-    if (addedRecords.isEmpty) return;
+    if (addedRecords.isEmpty) {
+      Get.snackbar('Error', 'Please add at least one service');
+      return;
+    }
 
     try {
-      for (var record in addedRecords) {
-        // Ensure vehicle ID is set
-        record.vehicle_id = car.id;
-        // Ensure user ID if needed (skipping for now as we don't have auth context passed easily)
-        // record.user_id = ...
+      // Calculate totals
+      double totalAmount = 0.0;
 
+      for (var record in addedRecords) {
+        totalAmount += double.tryParse(record.cost ?? '0') ?? 0.0;
+      }
+
+      // Create invoice data
+      final now = DateTime.now();
+      final invoiceNumber =
+          'INV-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch % 10000}';
+
+      final invoiceData = {
+        'Date': now.toString().split(' ')[0],
+        'Invoice_Number': invoiceNumber,
+        'Tax_Number': '', // Can be filled later if needed
+        'Total_Amount': totalAmount,
+        'Discount_Amount': 0.0, // Can be added later
+        'Notes': 'Auto-generated invoice for ${car.make} ${car.model}',
+        'Vehicle_ID': car.id,
+      };
+
+      // Insert invoice and get its ID
+      final invoiceId = await SqliteHelper.insertInvoice(invoiceData);
+
+      // Insert all service records with the invoice ID
+      for (var record in addedRecords) {
+        record.vehicle_id = car.id;
+        record.invoiceId = invoiceId; // Link to the invoice
         await SqliteHelper.insertServiceRecord(record);
       }
 
@@ -65,7 +91,7 @@ class AddServiceCarController extends GetxController {
       }
 
       Get.back(); // Close the view
-      Get.snackbar('Success', 'Invoice saved successfully');
+      Get.snackbar('Success', 'Invoice $invoiceNumber saved successfully');
     } catch (e) {
       Get.snackbar('Error', 'Failed to save invoice: $e');
       print(e);

@@ -20,7 +20,7 @@ class AddServiceCarView extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text('New Service Invoice'), centerTitle: false),
+      appBar: AppBar(title: Text('newServiceInvoice'.tr), centerTitle: false),
       body: Column(
         children: [
           // Header Info

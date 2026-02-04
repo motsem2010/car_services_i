@@ -538,4 +538,5 @@ const Map<String, String> en = {
   'Tires & Brakes': 'Tires \& Brakes',
   'HVAC Systems': 'HVAC Systems',
   'Body & Detailing': 'Body \& Detailing',
+  'newServiceInvoice': 'New Service Invoice',
 };

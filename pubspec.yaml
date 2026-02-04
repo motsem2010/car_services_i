@@ -72,10 +72,11 @@ dependencies:
   flutter_gemini: ^3.0.0
   dart_odbc: ^6.2.0
   sqflite: ^2.4.2
-  sqflite_common_ffi: ^2.3.6
+  # sqflite_common_ffi: ^2.3.6
   path: ^1.9.1
   path_provider: ^2.1.5
 dev_dependencies:
+  sqflite_common_ffi: ^2.3.6
   flutter_launcher_icons: ^0.13.1
   flutter_driver:
     sdk: flutter

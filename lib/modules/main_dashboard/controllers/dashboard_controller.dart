@@ -1,9 +1,7 @@
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
-import 'package:car_services_i/models/services_record.dart';
 import 'package:get/get.dart';
-// import 'package:car_services_i/services_utils/sqlite_helper.dart'; // Ensure import
 
 class DashboardController extends GetxController {
   var selectedTab = 0.obs;
@@ -13,7 +11,8 @@ class DashboardController extends GetxController {
   var selectedCar = Rxn<VehicleModel>();
 
   var services = <Service>[].obs;
-  var carServiceHistory = <ServiceRecord>[].obs;
+  var carInvoices = <Map<String, dynamic>>[]
+      .obs; // Changed from carServiceHistory to carInvoices
   var selectedCategory = 'allServices'.obs;
   var serviceSearchQuery = ''.obs;
 
@@ -36,11 +35,11 @@ class DashboardController extends GetxController {
 
   Future<void> loadServiceHistory(int carId) async {
     try {
-      final history = await SqliteHelper.getServiceRecordsByVehicleId(carId);
-      carServiceHistory.assignAll(history);
+      final invoices = await SqliteHelper.getInvoicesByVehicleId(carId);
+      carInvoices.assignAll(invoices);
     } catch (e) {
-      print("Error loading service history: $e");
-      carServiceHistory.clear();
+      print("Error loading invoices: $e");
+      carInvoices.clear();
     }
   }
 

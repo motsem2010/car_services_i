@@ -2,6 +2,7 @@ import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/modules/add_car/bindings/add_car_binding.dart';
 import 'package:car_services_i/modules/add_car/views/add_car_view.dart';
 import 'package:car_services_i/modules/add_service_car/views/add_service_car_view.dart';
+import 'package:car_services_i/modules/invoice_detail/views/invoice_detail_view.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -430,35 +431,22 @@ class CarsView extends GetView<DashboardController> {
                 ),
                 SizedBox(height: 20),
                 // History Table Header
-                _buildHistoryRow(
-                  'DATE',
-                  'SERVICE TYPE',
-                  'COST',
-                  'PAID',
-                  'DEBT',
-                  'ACTION',
-                  isHeader: true,
-                ),
+                _buildInvoiceHistoryHeader(),
                 Divider(),
-                if (car.serviceHistory != null &&
-                    car.serviceHistory!.isNotEmpty)
-                  ...car.serviceHistory!
-                      .map(
-                        (s) => _buildHistoryRow(
-                          s.date ?? '',
-                          s.type ?? '',
-                          s.cost ?? '',
-                          s.paid ?? '',
-                          s.debt ?? '',
-                          'Print',
-                        ),
-                      )
-                      .toList()
-                else
-                  Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Center(child: Text("No history recorded")),
-                  ),
+                // Display invoices from database
+                Obx(() {
+                  if (controller.carInvoices.isEmpty) {
+                    return Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(child: Text("No invoices recorded")),
+                    );
+                  }
+                  return Column(
+                    children: controller.carInvoices
+                        .map((invoice) => _buildInvoiceRow(invoice))
+                        .toList(),
+                  );
+                }),
               ],
             ),
           ),
@@ -554,73 +542,112 @@ class CarsView extends GetView<DashboardController> {
     );
   }
 
-  Widget _buildHistoryRow(
-    String date,
-    String type,
-    String cost,
-    String paid,
-    String debt,
-    String action, {
-    bool isHeader = false,
-  }) {
+  Widget _buildInvoiceHistoryHeader() {
     TextStyle style = TextStyle(
-      fontWeight: isHeader ? FontWeight.bold : FontWeight.normal,
-      fontSize: isHeader ? 10 : 14,
-      color: isHeader ? Colors.grey : Colors.black,
+      fontWeight: FontWeight.bold,
+      fontSize: 10,
+      color: Colors.grey,
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12.0),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text(date, style: style)),
-          Expanded(
-            flex: 3,
-            child: isHeader
-                ? Text(type, style: style)
-                : Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        color: Colors.blue.shade50,
-                        child: Text(
-                          'Oil',
-                          style: TextStyle(color: Colors.blue, fontSize: 10),
-                        ),
-                      ),
-                      SizedBox(width: 5),
-                      Text(type),
-                    ],
-                  ),
-          ),
-          Expanded(flex: 2, child: Text(cost, style: style)),
-          Expanded(
-            flex: 2,
-            child: Text(
-              paid,
-              style: style.copyWith(
-                color: isHeader ? Colors.grey : Colors.green,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              debt,
-              style: style.copyWith(
-                color: isHeader ? Colors.grey : Colors.orange,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: isHeader
-                ? Text(action, style: style)
-                : Icon(Icons.print, size: 18, color: Colors.grey),
-          ),
+          Expanded(flex: 2, child: Text('DATE', style: style)),
+          Expanded(flex: 2, child: Text('INVOICE #', style: style)),
+          Expanded(flex: 2, child: Text('TOTAL', style: style)),
+          Expanded(flex: 2, child: Text('DISCOUNT', style: style)),
+          Expanded(flex: 2, child: Text('FINAL AMOUNT', style: style)),
+          Expanded(flex: 1, child: Text('ACTION', style: style)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInvoiceRow(Map<String, dynamic> invoice) {
+    double totalAmount = invoice['Total_Amount']?.toDouble() ?? 0.0;
+    double discountAmount = invoice['Discount_Amount']?.toDouble() ?? 0.0;
+    double finalAmount = totalAmount - discountAmount;
+
+    return InkWell(
+      onTap: () {
+        Get.to(() => InvoiceDetailView(invoice: invoice));
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Text(
+                invoice['Date'] ?? '',
+                style: TextStyle(fontSize: 14),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      invoice['Invoice_Number'] ?? '',
+                      style: TextStyle(
+                        color: Colors.blue,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                '${totalAmount.toStringAsFixed(2)} JD',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                '${discountAmount.toStringAsFixed(2)} JD',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: discountAmount > 0 ? Colors.orange : Colors.grey,
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(
+                '${finalAmount.toStringAsFixed(2)} JD',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.green,
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: IconButton(
+                icon: Icon(Icons.visibility, size: 18, color: Colors.blue),
+                onPressed: () {
+                  Get.to(() => InvoiceDetailView(invoice: invoice));
+                },
+                tooltip: 'View Invoice',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

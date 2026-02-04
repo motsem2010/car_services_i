@@ -535,4 +535,5 @@ const Map<String, String> ar = {
   'Tires & Brakes': 'الإطارات والفرامل',
   'HVAC Systems': 'أنظمة التدفئة والتهوية',
   'Body & Detailing': 'الهيكل والتفصيل',
+  'newServiceInvoice': 'فاتورة خدمة جديدة',
 };
