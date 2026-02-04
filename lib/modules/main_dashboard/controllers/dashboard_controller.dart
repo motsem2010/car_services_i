@@ -1,5 +1,6 @@
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_model.dart';
+import 'package:car_services_i/models/services_record.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:get/get.dart';
 
@@ -16,10 +17,16 @@ class DashboardController extends GetxController {
   var selectedCategory = 'allServices'.obs;
   var serviceSearchQuery = ''.obs;
 
+  // Debt Tabs
+  var allServiceRecords = <ServiceRecord>[].obs;
+  var debtSearchQuery = ''.obs;
+  var debtSelectedServiceId = Rxn<int>();
+
   @override
   void onInit() {
     super.onInit();
     loadCarsFromSqlite();
+    loadAllServiceRecords();
   }
 
   void changeTab(int index) {
@@ -127,5 +134,56 @@ class DashboardController extends GetxController {
   void addCar(VehicleModel car) {
     cars.add(car);
     selectedCar.value = car;
+  }
+
+  Future<void> loadAllServiceRecords() async {
+    try {
+      final records = await SqliteHelper.getServiceRecords();
+      allServiceRecords.assignAll(records);
+    } catch (e) {
+      print("Error loading all service records: $e");
+    }
+  }
+
+  Map<int, double> get carDebts {
+    Map<int, double> debts = {};
+
+    var filteredRecords = allServiceRecords.where((record) {
+      // Service filter
+      bool matchesService =
+          debtSelectedServiceId.value == null ||
+          record.service_id == debtSelectedServiceId.value;
+
+      // Car search filter
+      bool matchesCar = true;
+      if (debtSearchQuery.value.isNotEmpty) {
+        final car = cars.firstWhereOrNull((c) => c.id == record.vehicle_id);
+        if (car != null) {
+          final query = debtSearchQuery.value.toLowerCase();
+          matchesCar =
+              (car.licensePlateNumber?.toLowerCase().contains(query) ??
+                  false) ||
+              (car.ownerName?.toLowerCase().contains(query) ?? false) ||
+              (car.model?.toLowerCase().contains(query) ?? false);
+        } else {
+          matchesCar = false;
+        }
+      }
+
+      return matchesService && matchesCar;
+    }).toList();
+
+    for (var record in filteredRecords) {
+      if (record.vehicle_id != null) {
+        double debtValue = double.tryParse(record.debt ?? '0') ?? 0.0;
+        debts[record.vehicle_id!] =
+            (debts[record.vehicle_id!] ?? 0.0) + debtValue;
+      }
+    }
+    return debts;
+  }
+
+  double get totalDebt {
+    return carDebts.values.fold(0.0, (sum, item) => sum + item);
   }
 }

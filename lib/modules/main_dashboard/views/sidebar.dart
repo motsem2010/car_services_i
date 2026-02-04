@@ -1,4 +1,5 @@
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
+import 'package:car_services_i/services_utils/translation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -50,11 +51,127 @@ class Sidebar extends GetView<DashboardController> {
 
           Spacer(),
 
+          // Language Switch
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    'language'.tr,
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              TranslationService().changeLocale('ar_SA'),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: TranslationService().isLocaleArabic()
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: TranslationService().isLocaleArabic()
+                                  ? [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ]
+                                  : [],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'العربية',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight:
+                                      TranslationService().isLocaleArabic()
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: TranslationService().isLocaleArabic()
+                                      ? Colors.blue.shade700
+                                      : Colors.grey.shade600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              TranslationService().changeLocale('en_US'),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: !TranslationService().isLocaleArabic()
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: !TranslationService().isLocaleArabic()
+                                  ? [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ]
+                                  : [],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'English',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight:
+                                      !TranslationService().isLocaleArabic()
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: !TranslationService().isLocaleArabic()
+                                      ? Colors.blue.shade700
+                                      : Colors.grey.shade600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           // Settings & Profile
           Divider(),
           ListTile(
             leading: Icon(Icons.settings, color: Colors.grey),
-            title: Text('Settings', style: TextStyle(color: Colors.blueGrey)),
+            title: Text(
+              'settings'.tr,
+              style: TextStyle(color: Colors.blueGrey),
+            ),
             onTap: () {},
           ),
           Padding(

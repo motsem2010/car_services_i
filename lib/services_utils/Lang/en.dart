@@ -1,4 +1,8 @@
 const Map<String, String> en = {
+  'filterByCar': 'Filter by Car',
+  'filterByService': 'Filter by Service',
+  'settings': 'Settings',
+  'language': 'Language',
   'title': 'MTS',
   'login': 'Login',
   'signup': 'Signup',

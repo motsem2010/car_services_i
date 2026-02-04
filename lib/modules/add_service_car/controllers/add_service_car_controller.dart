@@ -87,7 +87,9 @@ class AddServiceCarController extends GetxController {
 
       // Refresh global history if dashboard controller is around
       if (Get.isRegistered<DashboardController>()) {
-        Get.find<DashboardController>().loadServiceHistory(car.id!);
+        final dash = Get.find<DashboardController>();
+        dash.loadServiceHistory(car.id!);
+        dash.loadAllServiceRecords();
       }
 
       Get.back(); // Close the view

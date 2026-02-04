@@ -1,4 +1,8 @@
 const Map<String, String> ar = {
+  'filterByCar': 'تصفية حسب السيارة',
+  'filterByService': 'تصفية حسب الخدمة',
+  'settings': 'الإعدادات',
+  'language': 'اللغة',
   'title': 'عنوان',
   'login': 'تسجيل دخول',
   'signup': 'تسجيل حساب جديد',
