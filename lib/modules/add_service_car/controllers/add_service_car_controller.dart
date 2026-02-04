@@ -66,7 +66,7 @@ class AddServiceCarController extends GetxController {
           'INV-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch % 10000}';
 
       final invoiceData = {
-        'Date': now.toString().split(' ')[0],
+        'Date': now.toString(), // Store full datetime including time
         'Invoice_Number': invoiceNumber,
         'Tax_Number': '', // Can be filled later if needed
         'Total_Amount': totalAmount,
