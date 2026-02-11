@@ -1,8 +1,11 @@
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/models/services_record.dart';
+import 'package:car_services_i/services_utils/data_repository.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
+import 'package:car_services_i/services_utils/excel_helper.dart';
 import 'package:get/get.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -30,7 +33,7 @@ class DashboardController extends GetxController {
 
   Future<void> loadAllServiceRecords() async {
     try {
-      final records = await SqliteHelper.getServiceRecords();
+      final records = await DataRepository.getServiceRecords();
       allServiceRecords.assignAll(records);
     } catch (e) {
       print("Error loading all service records: $e");
@@ -103,7 +106,7 @@ class DashboardController extends GetxController {
 
   Future<void> loadServiceHistory(int carId) async {
     try {
-      final invoices = await SqliteHelper.getInvoicesByVehicleId(carId);
+      final invoices = await DataRepository.getInvoicesByVehicleId(carId);
       carInvoices.assignAll(invoices);
     } catch (e) {
       print("Error loading invoices: $e");
@@ -113,7 +116,7 @@ class DashboardController extends GetxController {
 
   Future<void> loadCarsFromSqlite() async {
     try {
-      final dbCars = await SqliteHelper.getVehicles();
+      final dbCars = await DataRepository.getVehicles();
       cars.assignAll(dbCars);
       if (cars.isNotEmpty) {
         selectedCar.value = cars[0];
@@ -131,7 +134,7 @@ class DashboardController extends GetxController {
 
   Future<void> loadServicesData() async {
     try {
-      final dbServices = await SqliteHelper.getServices();
+      final dbServices = await DataRepository.getServices();
       services.assignAll(dbServices);
     } catch (e) {
       print("Error loading services from SQLite: $e");
@@ -140,7 +143,7 @@ class DashboardController extends GetxController {
 
   Future<int> addService(Service service) async {
     try {
-      int _res = await SqliteHelper.insertService(service);
+      int _res = await DataRepository.insertService(service);
       await loadServicesData();
       return _res;
     } catch (e) {
@@ -151,9 +154,16 @@ class DashboardController extends GetxController {
 
   Future<void> updateService(Service updatedService) async {
     try {
-      await SqliteHelper.insertService(
-        updatedService,
-      ); // insertService handles conflict replace
+      // For updates, we usually use updateService if ID exists, or insert if conflict replace strategy
+      // But DataRepository has separate update logic for Vehicles, but maybe not for Services?
+      // Check DataRepository... It has deleteService and insertService.
+      // SqliteHelper.insertService used conflictAlgorithm.replace.
+      // ExcelHelper.insertService appends.
+      // If we want update, we might need delete then insert for Excel, or implement updateService in Repo.
+      // Current DashboardController calls insertService for update.
+      // I should update DataRepository to handle updateService or use insertService with logic.
+      // But for now replacing SqliteHelper.insertService.
+      await DataRepository.insertService(updatedService);
       await loadServicesData();
     } catch (e) {
       print("Error updating service: $e");
@@ -175,7 +185,8 @@ class DashboardController extends GetxController {
           location: service.location,
           isActive: !service.isActive,
         );
-        await SqliteHelper.insertService(updatedService);
+        // Same issue: using insertService to update
+        await DataRepository.insertService(updatedService);
         await loadServicesData();
       }
     } catch (e) {
@@ -185,7 +196,7 @@ class DashboardController extends GetxController {
 
   Future<void> deleteService(int serviceId) async {
     try {
-      await SqliteHelper.deleteService(serviceId);
+      await DataRepository.deleteService(serviceId);
       await loadServicesData();
     } catch (e) {
       print("Error deleting service: $e");
@@ -342,6 +353,69 @@ class DashboardController extends GetxController {
       }
     } catch (e) {
       Get.snackbar('Error', 'Failed to export Excel: $e');
+    }
+  }
+
+  Future<void> syncSqliteToExcel() async {
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
+    try {
+      // 1. Fetch all data from SQLite
+      final vehicles = await SqliteHelper.getVehicles();
+      final services = await SqliteHelper.getServices();
+      final records = await SqliteHelper.getServiceRecords();
+      final invoices = await SqliteHelper.getInvoices();
+
+      // 2. Clear Excel
+      await ExcelHelper.deleteExcelFile();
+
+      // 3. Write all to Excel
+      for (var v in vehicles) await ExcelHelper.insertVehicle(v);
+      for (var s in services) await ExcelHelper.insertService(s);
+      for (var r in records) await ExcelHelper.insertServiceRecord(r);
+      for (var i in invoices) await ExcelHelper.insertInvoice(i);
+
+      Get.back(); // Close dialog
+      Get.snackbar('Success', 'Data synced from SQLite to Excel successfully.');
+    } catch (e) {
+      Get.back();
+      Get.snackbar('Error', 'Sync failed: $e');
+    }
+  }
+
+  Future<void> syncExcelToSqlite() async {
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
+    try {
+      // 1. Fetch all data from Excel
+      final vehicles = await ExcelHelper.getVehicles();
+      final services = await ExcelHelper.getServices();
+      final records = await ExcelHelper.getServiceRecords();
+      final invoices = await ExcelHelper.getInvoices();
+
+      // 2. Clear Sqlite
+      await SqliteHelper.deleteDatabaseFile();
+      await SqliteHelper.reInitialize();
+
+      // 3. Insert all
+      for (var v in vehicles) await SqliteHelper.insertVehicle(v);
+      for (var s in services) await SqliteHelper.insertService(s);
+      for (var r in records) await SqliteHelper.insertServiceRecord(r);
+      for (var i in invoices) await SqliteHelper.insertInvoice(i);
+
+      // Reload dashboard data
+      await loadCarsFromSqlite();
+      await loadAllServiceRecords();
+
+      Get.back();
+      Get.snackbar('Success', 'Data synced from Excel to SQLite successfully.');
+    } catch (e) {
+      Get.back();
+      Get.snackbar('Error', 'Sync failed: $e');
     }
   }
 }

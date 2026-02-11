@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_record.dart';
 import 'package:car_services_i/models/services_model.dart';
-import 'package:car_services_i/services_utils/sqlite_helper.dart';
+import 'package:car_services_i/services_utils/data_repository.dart';
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
 
 class AddServiceCarController extends GetxController {
@@ -12,9 +12,6 @@ class AddServiceCarController extends GetxController {
   var addedRecords = <ServiceRecord>[].obs;
   var availableServices = <Service>[].obs;
 
-  // Dialog input controllers (reused or created fresh each time)
-  // For simplicity, we can handle them in the UI or here.
-
   @override
   void onInit() {
     super.onInit();
@@ -22,10 +19,8 @@ class AddServiceCarController extends GetxController {
   }
 
   Future<void> loadAvailableServices() async {
-    // We can fetch from DB or get from DashboardController if already loaded
-    // Fetching from DB ensures freshness
     try {
-      var services = await SqliteHelper.getServices();
+      var services = await DataRepository.getServices();
       availableServices.assignAll(services.where((s) => s.isActive).toList());
     } catch (e) {
       print("Error loading services: $e");
@@ -66,23 +61,23 @@ class AddServiceCarController extends GetxController {
           'INV-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch % 10000}';
 
       final invoiceData = {
-        'Date': now.toString(), // Store full datetime including time
+        'Date': now.toString(),
         'Invoice_Number': invoiceNumber,
-        'Tax_Number': '', // Can be filled later if needed
+        'Tax_Number': '',
         'Total_Amount': totalAmount,
-        'Discount_Amount': 0.0, // Can be added later
+        'Discount_Amount': 0.0,
         'Notes': 'Auto-generated invoice for ${car.make} ${car.model}',
         'Vehicle_ID': car.id,
       };
 
       // Insert invoice and get its ID
-      final invoiceId = await SqliteHelper.insertInvoice(invoiceData);
+      final invoiceId = await DataRepository.insertInvoice(invoiceData);
 
       // Insert all service records with the invoice ID
       for (var record in addedRecords) {
         record.vehicle_id = car.id;
         record.invoiceId = invoiceId; // Link to the invoice
-        await SqliteHelper.insertServiceRecord(record);
+        await DataRepository.insertServiceRecord(record);
       }
 
       // Refresh global history if dashboard controller is around

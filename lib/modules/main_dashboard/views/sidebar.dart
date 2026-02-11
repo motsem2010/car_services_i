@@ -172,7 +172,7 @@ class Sidebar extends GetView<DashboardController> {
               'settings'.tr,
               style: TextStyle(color: Colors.blueGrey),
             ),
-            onTap: () {},
+            onTap: () => controller.changeTab(7),
           ),
           Padding(
             padding: const EdgeInsets.all(16.0),

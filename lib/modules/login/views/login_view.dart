@@ -224,6 +224,54 @@ class LoginView extends GetView<LoginController> {
                     ),
                     SizedBox(height: 20),
 
+                    // Data Source Selection
+                    SizedBox(height: 10),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        'Data Source Mode',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                    Obx(
+                      () => Row(
+                        children: [
+                          Expanded(
+                            child: RadioListTile<String>(
+                              title: const Text(
+                                'SQLite',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                              value: 'sqlite',
+                              groupValue: controller.dataSourceMode.value,
+                              onChanged: controller.onChangeDataSource,
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              activeColor: Colors.blue,
+                            ),
+                          ),
+                          Expanded(
+                            child: RadioListTile<String>(
+                              title: const Text(
+                                'Excel',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                              value: 'excel',
+                              groupValue: controller.dataSourceMode.value,
+                              onChanged: controller.onChangeDataSource,
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              activeColor: Colors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 10),
+
                     // Sign In Button
                     SizedBox(
                       width: double.infinity,
