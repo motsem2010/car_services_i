@@ -66,6 +66,45 @@ class DebtsView extends GetView<DashboardController> {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          // Export Buttons Row
+          Row(
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => controller.exportDebtsToPdf(),
+                icon: const Icon(Icons.picture_as_pdf, size: 18),
+                label: Text('savePdf'.tr),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red.shade600,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              ElevatedButton.icon(
+                onPressed: () => controller.exportDebtsToExcel(),
+                icon: const Icon(Icons.table_chart, size: 18),
+                label: Text('exportExcel'.tr),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade600,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 24),
 
           // Filters Row
@@ -73,32 +112,38 @@ class DebtsView extends GetView<DashboardController> {
             children: [
               Expanded(
                 flex: 2,
-                child: TextField(
-                  onChanged: (val) => controller.debtSearchQuery.value = val,
-                  decoration: InputDecoration(
-                    hintText: 'filterByCar'.tr,
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: Colors.blueGrey,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                    border: OutlineInputBorder(
+                child: Obx(
+                  () => Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade200),
+                      border: Border.all(color: Colors.grey.shade200),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade200),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: Colors.blue,
-                        width: 2,
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<int?>(
+                        value: controller.debtSelectedVehicleId.value,
+                        hint: Text('filterByCar'.tr),
+                        isExpanded: true,
+                        items: [
+                          DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('all'.tr),
+                          ),
+                          ...controller.cars.map((car) {
+                            return DropdownMenuItem<int?>(
+                              value: car.id,
+                              child: Text(
+                                '${car.make} ${car.model} - ${car.licensePlateNumber}',
+                              ),
+                            );
+                          }).toList(),
+                        ],
+                        onChanged: (val) {
+                          controller.debtSelectedVehicleId.value = val;
+                        },
                       ),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
                   ),
                 ),
               ),
