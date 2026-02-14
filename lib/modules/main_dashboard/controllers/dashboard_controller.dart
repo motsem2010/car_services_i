@@ -11,6 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:printing/printing.dart';
 
 class DashboardController extends GetxController {
   var selectedTab = 0.obs;
@@ -211,12 +212,16 @@ class DashboardController extends GetxController {
     try {
       // Load a font that supports Arabic
       pw.Font? arabicFont;
+      final ttf = await fontFromAssetBundle('assets/digital/janna.ttf');
+
       try {
-        final fontFile = File('/Library/Fonts/Arial Unicode.ttf');
-        if (await fontFile.exists()) {
-          final fontData = await fontFile.readAsBytes();
-          arabicFont = pw.Font.ttf(fontData.buffer.asByteData());
-        }
+        arabicFont = ttf;
+
+        // final fontFile = File('assets/digital/janna.ttf');
+        // if (await fontFile.exists()) {
+        //   final fontData = await fontFile.readAsBytes();
+        //   arabicFont = pw.Font.ttf(fontData.buffer.asByteData());
+        // }
       } catch (e) {
         print("Error loading system font: $e");
       }
@@ -224,13 +229,15 @@ class DashboardController extends GetxController {
       final pdf = pw.Document();
       final debts = carDebts;
       final carIds = debts.keys.toList();
+      final image = await imageFromAssetBundle('assets/images/bg.png');
 
       pdf.addPage(
         pw.MultiPage(
+          textDirection: pw.TextDirection.rtl,
           pageFormat: PdfPageFormat.a4,
-          theme: arabicFont != null
-              ? pw.ThemeData.withFont(base: arabicFont)
-              : null,
+          margin: const pw.EdgeInsets.all(20),
+          // pageFormat: PdfPageFormat.a4,
+          theme: ttf != null ? pw.ThemeData.withFont(base: ttf) : null,
           build: (pw.Context context) {
             return [
               pw.Header(
@@ -243,12 +250,14 @@ class DashboardController extends GetxController {
                       style: pw.TextStyle(
                         fontSize: 24,
                         fontWeight: pw.FontWeight.bold,
-                        font: arabicFont,
+                        font: ttf,
                       ),
                     ),
+                    pw.Image(image, width: 70, height: 70),
+
                     pw.Text(
                       '${'totalDebt'.tr}: ${totalDebt.toStringAsFixed(2)} JD',
-                      style: pw.TextStyle(font: arabicFont),
+                      style: pw.TextStyle(font: ttf),
                     ),
                   ],
                 ),
@@ -256,9 +265,9 @@ class DashboardController extends GetxController {
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
-                  font: arabicFont,
+                  font: ttf,
                 ),
-                cellStyle: pw.TextStyle(font: arabicFont),
+                cellStyle: pw.TextStyle(font: ttf),
                 headers: ['carDetails'.tr, 'owner'.tr, 'debtAmount'.tr],
                 data: carIds.map((id) {
                   final car = cars.firstWhereOrNull((c) => c.id == id);
@@ -285,7 +294,11 @@ class DashboardController extends GetxController {
       if (outputPath != null) {
         if (!outputPath.toLowerCase().endsWith('.pdf')) outputPath += '.pdf';
         final file = File(outputPath);
-        await file.writeAsBytes(await pdf.save());
+        // await file.writeAsBytes(await pdf.save());
+        await Printing.sharePdf(
+          bytes: await pdf.save(),
+          filename: 'diwan_print_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        );
         Get.snackbar(
           'Success',
           'PDF saved to: $outputPath',
