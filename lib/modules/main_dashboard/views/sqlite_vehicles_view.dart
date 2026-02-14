@@ -34,6 +34,16 @@ class SqliteVehiclesView extends StatelessWidget {
                   ),
                   SizedBox(width: 8),
                   ElevatedButton.icon(
+                    onPressed: controller.addMockServices,
+                    icon: Icon(Icons.build),
+                    label: Text('Add 3 Mock Services'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  ElevatedButton.icon(
                     onPressed: controller.loadVehicles,
                     icon: Icon(Icons.refresh),
                     label: Text('Refresh'),

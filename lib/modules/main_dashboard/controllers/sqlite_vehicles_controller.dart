@@ -1,4 +1,5 @@
 import 'package:car_services_i/models/vehicle_model.dart';
+import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -33,66 +34,182 @@ class SqliteVehiclesController extends GetxController {
 
   Future<void> addMockData() async {
     isLoading.value = true;
-    // try {
-    final mockCars = [
-      VehicleModel(
-        make: 'Toyota',
-        model: 'Corolla',
-        year: 2022,
-        color: 'White',
-        licensePlateNumber: 'MOCK-001',
-        vinNumber: 'VIN1234567890',
-        purchasePrice: 20000.0,
-        ownerName: 'Alice Johnson',
-        status: 'Active',
-        manufacturingYear: '2022',
-        engineType: 'Hybrid',
-      ),
-      VehicleModel(
-        make: 'Honda',
-        model: 'Civic',
-        year: 2021,
-        color: 'Black',
-        licensePlateNumber: 'MOCK-002',
-        vinNumber: 'VIN0987654321',
-        purchasePrice: 22000.0,
-        ownerName: 'Bob Smith',
-        status: 'Service Due',
-        manufacturingYear: '2021',
-        engineType: 'Petrol',
-      ),
-      VehicleModel(
-        make: 'Ford',
-        model: 'Focus',
-        year: 2020,
-        color: 'Blue',
-        licensePlateNumber: 'MOCK-003',
-        vinNumber: 'VIN1122334455',
-        purchasePrice: 18000.0,
-        ownerName: 'Charlie Brown',
-        status: 'Sold',
-        manufacturingYear: '2020',
-        engineType: 'Diesel',
-      ),
-    ];
+    try {
+      final mockCars = [
+        VehicleModel(
+          make: 'Toyota',
+          model: 'Corolla',
+          year: 2022,
+          color: 'White',
+          licensePlateNumber: 'MOCK-001',
+          vinNumber: 'VIN1234567890',
+          notes: 'Excellent condition, well maintained',
+          purchaseDate: DateTime(2022, 1, 15),
+          purchasePrice: 20000.0,
+          purchaseMileage: 5000,
+          soldDate: null,
+          soldPrice: null,
+          soldMileage: null,
+          ownerName: 'Alice Johnson',
+          ownerEmail: 'alice.johnson@email.com',
+          ownerPhone: '+962-79-1234567',
+          insuranceCompany: 'Jordan Insurance Co.',
+          odometerReading: 25000,
+          status: 'Active',
+          imagePath: 'C:/Users/LENOVO/Downloads/car.jpg',
+          timeText: '2 years',
+          manufacturingYear: '2022',
+          engineType: 'Hybrid',
+          lastServiceDate: '2024-01-10',
+        ),
+        VehicleModel(
+          make: 'Honda',
+          model: 'Civic',
+          year: 2021,
+          color: 'Black',
+          licensePlateNumber: 'MOCK-002',
+          vinNumber: 'VIN0987654321',
+          notes: 'Service due soon',
+          purchaseDate: DateTime(2021, 6, 20),
+          purchasePrice: 22000.0,
+          purchaseMileage: 8000,
+          soldDate: null,
+          soldPrice: null,
+          soldMileage: null,
+          ownerName: 'Bob Smith',
+          ownerEmail: 'bob.smith@email.com',
+          ownerPhone: '+962-78-9876543',
+          insuranceCompany: 'Al-Nisr Al-Arabi Insurance',
+          odometerReading: 35000,
+          status: 'Service Due',
+          imagePath: 'C:/Users/LENOVO/Downloads/car.jpg',
+          timeText: '3 years',
+          manufacturingYear: '2021',
+          engineType: 'Petrol',
+          lastServiceDate: '2023-12-05',
+        ),
+        VehicleModel(
+          make: 'Ford',
+          model: 'Focus',
+          year: 2020,
+          color: 'Blue',
+          licensePlateNumber: 'MOCK-003',
+          vinNumber: 'VIN1122334455',
+          notes: 'Sold to new owner',
+          purchaseDate: DateTime(2020, 3, 10),
+          purchasePrice: 18000.0,
+          purchaseMileage: 12000,
+          soldDate: DateTime(2024, 1, 20),
+          soldPrice: 15000.0,
+          soldMileage: 45000,
+          ownerName: 'Charlie Brown',
+          ownerEmail: 'charlie.brown@email.com',
+          ownerPhone: '+962-77-5554321',
+          insuranceCompany: 'Middle East Insurance',
+          odometerReading: 45000,
+          status: 'Sold',
+          imagePath: 'C:/Users/LENOVO/Downloads/car.jpg',
+          timeText: '4 years',
+          manufacturingYear: '2020',
+          engineType: 'Diesel',
+          lastServiceDate: '2024-01-15',
+        ),
+      ];
 
-    for (var car in mockCars) {
-      await SqliteHelper.insertVehicle(car);
-    }
+      for (var car in mockCars) {
+        await SqliteHelper.insertVehicle(car);
+      }
 
-    Get.snackbar(
-      'Success',
-      'Added 3 mock cars to SQLite',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green.withOpacity(0.1),
-      colorText: Colors.green,
-    );
+      Get.snackbar(
+        'Success',
+        'Added 3 mock cars to SQLite',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.withOpacity(0.1),
+        colorText: Colors.green,
+      );
 
-    await loadVehicles();
-    try {} catch (e) {
+      await loadVehicles();
+    } catch (e) {
       Get.snackbar(
         'Error',
         'Failed to add mock data: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> addMockServices() async {
+    isLoading.value = true;
+    try {
+      final mockServices = [
+        Service(
+          id: 0, // Will be auto-generated by database
+          nameEn: 'Oil Change',
+          nameAr: 'تغيير الزيت',
+          imagePath: 'C:/Users/LENOVO/Downloads/oil.png',
+          category: 'Maintenance',
+          subServices: [
+            SubService(name: 'Engine Oil Replacement', included: true),
+            SubService(name: 'Oil Filter Replacement', included: true),
+            SubService(name: 'Fluid Level Check', included: false),
+          ],
+          price: 45.0,
+          location: 'Main Workshop',
+          isActive: true,
+        ),
+        Service(
+          id: 0,
+          nameEn: 'Brake Service',
+          nameAr: 'خدمة الفرامل',
+          imagePath: 'assets/images/brake_service.png',
+          category: 'Safety',
+          subServices: [
+            SubService(name: 'Brake Pad Replacement', included: true),
+            SubService(name: 'Brake Fluid Check', included: true),
+            SubService(name: 'Rotor Inspection', included: true),
+            SubService(name: 'Brake Line Check', included: false),
+          ],
+          price: 120.0,
+          location: 'Main Workshop',
+          isActive: true,
+        ),
+        Service(
+          id: 0,
+          nameEn: 'Tire Rotation',
+          nameAr: 'تدوير الإطارات',
+          imagePath: 'assets/images/tire_rotation.png',
+          category: 'Maintenance',
+          subServices: [
+            SubService(name: 'Tire Rotation', included: true),
+            SubService(name: 'Tire Pressure Check', included: true),
+            SubService(name: 'Wheel Alignment', included: false),
+            SubService(name: 'Tire Balance', included: false),
+          ],
+          price: 35.0,
+          location: 'Quick Service Bay',
+          isActive: true,
+        ),
+      ];
+
+      for (var service in mockServices) {
+        await SqliteHelper.insertService(service);
+      }
+
+      Get.snackbar(
+        'Success',
+        'Added 3 mock services to SQLite',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.withOpacity(0.1),
+        colorText: Colors.green,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to add mock services: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.withOpacity(0.1),
         colorText: Colors.red,

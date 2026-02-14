@@ -284,6 +284,31 @@ class SqliteHelper {
     return await db.query('Invoices', orderBy: 'Date DESC');
   }
 
+  // Get invoices with vehicle information joined
+  static Future<List<Map<String, dynamic>>> getInvoicesWithVehicles() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT 
+        i.ID,
+        i.Date,
+        i.Invoice_Number,
+        i.Tax_Number,
+        i.Total_Amount,
+        i.Discount_Amount,
+        i.Notes,
+        i.Vehicle_ID,
+        v.Owner_Name,
+        v.Make,
+        v.Model,
+        v.License_Plate_Number,
+        v.Year,
+        v.Color
+      FROM Invoices i
+      LEFT JOIN Vehicles v ON i.Vehicle_ID = v.ID
+      ORDER BY i.Date DESC
+    ''');
+  }
+
   static Future<List<Map<String, dynamic>>> getInvoicesByVehicleId(
     int vehicleId,
   ) async {
