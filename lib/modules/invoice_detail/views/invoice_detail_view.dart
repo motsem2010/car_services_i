@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:car_services_i/models/services_record.dart';
@@ -87,6 +88,7 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
 
       pdf.addPage(
         pw.Page(
+          textDirection: pw.TextDirection.rtl,
           pageFormat: PdfPageFormat.a4,
           build: (pw.Context context) {
             return pw.Column(
@@ -308,21 +310,42 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
 
       // Save PDF
       final output = await getApplicationDocumentsDirectory();
-      final file = File(
-        "${output.path}/invoice_${widget.invoice['Invoice_Number']}.pdf",
+      final fileName =
+          "${output.path}/invoice_${widget.invoice['Invoice_Number']}.pdf";
+      // await file.writeAsBytes(await pdf.save());
+      String? outputPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save Debts PDF',
+        fileName: fileName,
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
       );
-      await file.writeAsBytes(await pdf.save());
 
-      Get.snackbar(
-        'success'.tr,
-        'PDF saved to: ${file.path}',
-        duration: Duration(seconds: 5),
-      );
+      //   String? outputPath = await FilePicker.platform.saveFile(
+      //   dialogTitle: 'Save Debts PDF',
+      //   fileName: 'debts_summary.pdf',
+      //   type: FileType.custom,
+      //   allowedExtensions: ['pdf'],
+      // );
+      if (outputPath != null) {
+        if (!outputPath.toLowerCase().endsWith('.pdf')) outputPath += '.pdf';
+        final file = File(outputPath);
+        // await file.writeAsBytes(await pdf.save());
+        await Printing.sharePdf(
+          bytes: await pdf.save(),
+          filename:
+              "${output.path}/invoice_${widget.invoice['Invoice_Number']}.pdf",
+        );
+        Get.snackbar(
+          'Success',
+          'PDF saved to: $outputPath',
+          duration: const Duration(seconds: 5),
+        );
+      }
 
       // Open print dialog
-      await Printing.layoutPdf(
-        onLayout: (PdfPageFormat format) async => pdf.save(),
-      );
+      // await Printing.layoutPdf(
+      //   onLayout: (PdfPageFormat format) async => pdf.save(),
+      // );
     } catch (e) {
       Get.snackbar('error'.tr, 'Failed to generate PDF: $e');
       print('PDF Generation Error: $e');
