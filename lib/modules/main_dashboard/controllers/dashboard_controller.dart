@@ -164,7 +164,7 @@ class DashboardController extends GetxController {
       // Current DashboardController calls insertService for update.
       // I should update DataRepository to handle updateService or use insertService with logic.
       // But for now replacing SqliteHelper.insertService.
-      await DataRepository.insertService(updatedService);
+      await DataRepository.updateService(updatedService);
       await loadServicesData();
     } catch (e) {
       print("Error updating service: $e");
@@ -187,7 +187,7 @@ class DashboardController extends GetxController {
           isActive: !service.isActive,
         );
         // Same issue: using insertService to update
-        await DataRepository.insertService(updatedService);
+        await DataRepository.updateService(updatedService);
         await loadServicesData();
       }
     } catch (e) {

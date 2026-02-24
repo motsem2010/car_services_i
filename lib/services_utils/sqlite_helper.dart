@@ -218,6 +218,21 @@ class SqliteHelper {
     );
   }
 
+  static Future<int> updateService(Service service) async {
+    final db = await database;
+    final Map<String, dynamic> data = service.toJson();
+    data['subServices'] = jsonEncode(data['subServices']);
+    // isActive is boolean in model, convert to int for SQLite if needed (sqflite handles 1/0 usually)
+    data['isActive'] = (service.isActive) ? 1 : 0;
+
+    return await db.update(
+      'Services',
+      data,
+      where: 'ID = ?',
+      whereArgs: [service.id],
+    );
+  }
+
   static Future<List<Service>> getServices() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('Services');

@@ -45,6 +45,12 @@ class DataRepository {
     return await SqliteHelper.insertService(service);
   }
 
+  static Future<int> updateService(Service service) async {
+    // if (isExcelMode)
+    // return await ExcelHelper.insertService(service); //must be handeld
+    return await SqliteHelper.updateService(service);
+  }
+
   static Future<List<Service>> getServices() async {
     if (isExcelMode) return await ExcelHelper.getServices();
     return await SqliteHelper.getServices();
