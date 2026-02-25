@@ -25,7 +25,7 @@ class AddCarView extends GetView<AddCarController> {
         ),
         title: Obx(
           () => Text(
-            controller.isEditing.value ? "Edit Vehicle" : "addNewVehicle".tr,
+            controller.isEditing.value ? "editVehicle".tr : "addNewVehicle".tr,
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
           ),
         ),
@@ -94,6 +94,9 @@ class AddCarView extends GetView<AddCarController> {
             CustomDropDownWithContHeaderList(
               hint: "selectVehicleBrand".tr,
               // flexibleHeight: false,
+              textController: TextEditingController(
+                text: controller.selectedBrand.value,
+              ),
               edgeInsets: const EdgeInsets.only(
                 left: 0,
                 right: 0,
@@ -119,6 +122,10 @@ class AddCarView extends GetView<AddCarController> {
             CustomDropDownWithContHeaderList(
               hint: "manufacturingYear".tr,
               // flexibleHeight: false,
+              textController: TextEditingController(
+                text: controller.selectedYear.value,
+              ),
+
               edgeInsets: const EdgeInsets.only(
                 left: 0,
                 right: 0,
@@ -136,6 +143,10 @@ class AddCarView extends GetView<AddCarController> {
             CustomDropDownWithContHeaderList(
               hint: "engineType".tr,
               // flexibleHeight: false,
+              textController: TextEditingController(
+                text: controller.selectedEngineType.value,
+              ),
+
               edgeInsets: const EdgeInsets.only(
                 left: 0,
                 right: 0,
@@ -174,6 +185,9 @@ class AddCarView extends GetView<AddCarController> {
             CustomDropDownWithContHeaderList(
               hint: "selectVehicleColor".tr,
               // flexibleHeight: false,
+              textController: TextEditingController(
+                text: controller.selectedColor.value,
+              ),
               edgeInsets: const EdgeInsets.only(
                 left: 0,
                 right: 0,

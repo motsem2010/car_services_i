@@ -2,13 +2,16 @@ import 'package:car_services_i/modules/main_dashboard/bindings/dashboard_binding
 import 'package:car_services_i/modules/main_dashboard/views/dashboard_view.dart';
 import 'package:car_services_i/services_utils/supa_auth_api.dart';
 import 'package:car_services_i/services_utils/translation_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class LoginController extends GetxController {
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  final emailController = TextEditingController(text: kDebugMode ? 'test' : '');
+  final passwordController = TextEditingController(
+    text: kDebugMode ? 'test' : '',
+  );
 
   var isPasswordVisible = false.obs;
   var rememberMe = false.obs;

@@ -583,4 +583,5 @@ const Map<String, String> en = {
   'vehicleStatusDistribution': 'Vehicle Status Distribution',
   'workshopPerformance': 'Overview of your workshop performance',
   'times': 'times',
+  'editVehicle': 'Edit vehicle',
 };

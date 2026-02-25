@@ -97,7 +97,21 @@ class CarsView extends GetView<DashboardController> {
     return Column(
       children: [
         TextField(
-          onChanged: (val) => controller.searchQuery.value = val,
+          onChanged: (val) {
+            controller.searchQuery.value = val;
+            controller.cars.value = controller.MainCars.where(
+              (e) =>
+                  ((e.ownerName ?? ' ').toLowerCase().contains(
+                    val.toLowerCase(),
+                  ) ||
+                  (e.model ?? ' ').toLowerCase().contains(val.toLowerCase()) ||
+                  (e.vinNumber ?? ' ').toLowerCase().contains(
+                    val.toLowerCase(),
+                  ) ||
+                  (e.licensePlateNumber ?? ' ').contains(val)),
+            ).toList().obs;
+            controller.update();
+          },
           decoration: InputDecoration(
             hintText: 'searchPlaceholder'.tr,
             prefixIcon: Icon(Icons.search, color: Colors.grey),

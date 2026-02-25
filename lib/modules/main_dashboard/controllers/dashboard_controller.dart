@@ -18,6 +18,8 @@ class DashboardController extends GetxController {
   var searchQuery = ''.obs;
 
   var cars = <VehicleModel>[].obs;
+  var MainCars = <VehicleModel>[].obs;
+
   var selectedCar = Rxn<VehicleModel>();
 
   var services = <Service>[].obs;
@@ -119,6 +121,7 @@ class DashboardController extends GetxController {
     try {
       final dbCars = await DataRepository.getVehicles();
       cars.assignAll(dbCars);
+      MainCars = cars;
       if (cars.isNotEmpty) {
         selectedCar.value = cars[0];
         if (cars[0].id != null) {

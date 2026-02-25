@@ -580,4 +580,5 @@ const Map<String, String> ar = {
   'vehicleStatusDistribution': 'توزيع حالة المركبات',
   'workshopPerformance': 'نظرة عامة على أداء الورشة',
   'times': 'مرات',
+  'editVehicle': 'تعديل المركبه',
 };
