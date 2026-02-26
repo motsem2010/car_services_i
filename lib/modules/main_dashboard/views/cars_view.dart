@@ -45,6 +45,7 @@ class CarsView extends GetView<DashboardController> {
                 ],
               ),
               SizedBox(height: 10),
+              // if (controller.cars.length > 0)
               Expanded(
                 child: Obx(
                   () => ListView.builder(
@@ -99,6 +100,10 @@ class CarsView extends GetView<DashboardController> {
         TextField(
           onChanged: (val) {
             controller.searchQuery.value = val;
+            if (val.trim().isEmpty) {
+              controller.cars.value = controller.MainCars;
+              return;
+            }
             controller.cars.value = controller.MainCars.where(
               (e) =>
                   ((e.ownerName ?? ' ').toLowerCase().contains(
@@ -110,7 +115,7 @@ class CarsView extends GetView<DashboardController> {
                   ) ||
                   (e.licensePlateNumber ?? ' ').contains(val)),
             ).toList().obs;
-            controller.update();
+            // controller.update();
           },
           decoration: InputDecoration(
             hintText: 'searchPlaceholder'.tr,

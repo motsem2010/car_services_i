@@ -85,11 +85,14 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
         totalPaid += double.tryParse(record.paid ?? '0') ?? 0.0;
         totalDebt += double.tryParse(record.debt ?? '0') ?? 0.0;
       }
+      final ttf = await fontFromAssetBundle('assets/digital/janna.ttf');
+      final image = await imageFromAssetBundle('assets/images/bg.png');
 
       pdf.addPage(
         pw.Page(
           textDirection: pw.TextDirection.rtl,
           pageFormat: PdfPageFormat.a4,
+          theme: ttf != null ? pw.ThemeData.withFont(base: ttf) : null,
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -103,8 +106,10 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
                       style: pw.TextStyle(
                         fontSize: 32,
                         fontWeight: pw.FontWeight.bold,
+                        font: ttf,
                       ),
                     ),
+                    pw.Image(image, width: 70, height: 70),
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.end,
                       children: [
@@ -144,6 +149,7 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
                   style: pw.TextStyle(
                     fontSize: 18,
                     fontWeight: pw.FontWeight.bold,
+                    font: ttf,
                   ),
                 ),
                 pw.SizedBox(height: 10),
@@ -158,35 +164,50 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
                           padding: pw.EdgeInsets.all(8),
                           child: pw.Text(
                             'invoiceNo'.tr,
-                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              font: ttf,
+                            ),
                           ),
                         ),
                         pw.Padding(
                           padding: pw.EdgeInsets.all(8),
                           child: pw.Text(
                             'serviceType'.tr,
-                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              font: ttf,
+                            ),
                           ),
                         ),
                         pw.Padding(
                           padding: pw.EdgeInsets.all(8),
                           child: pw.Text(
                             'invoiceCost'.tr,
-                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              font: ttf,
+                            ),
                           ),
                         ),
                         pw.Padding(
                           padding: pw.EdgeInsets.all(8),
                           child: pw.Text(
                             'invoicePaid'.tr,
-                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              font: ttf,
+                            ),
                           ),
                         ),
                         pw.Padding(
                           padding: pw.EdgeInsets.all(8),
                           child: pw.Text(
                             'invoiceDebt'.tr,
-                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              font: ttf,
+                            ),
                           ),
                         ),
                       ],
@@ -239,10 +260,22 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
                       pw.Row(
                         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                         children: [
-                          pw.Text('subtotal'.tr),
+                          pw.Text(
+                            'subtotal'.tr,
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              fontSize: 18,
+                              font: ttf,
+                            ),
+                          ),
                           pw.Text(
                             '${totalAmount.toStringAsFixed(2)} ' +
                                 'invoiceJD'.tr,
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              fontSize: 18,
+                              font: ttf,
+                            ),
                           ),
                         ],
                       ),
@@ -267,7 +300,8 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
                             'invoiceTotal'.tr,
                             style: pw.TextStyle(
                               fontWeight: pw.FontWeight.bold,
-                              fontSize: 18,
+                              fontSize: 14,
+                              font: ttf,
                             ),
                           ),
                           pw.Text(
@@ -275,7 +309,8 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
                                 'invoiceJD'.tr,
                             style: pw.TextStyle(
                               fontWeight: pw.FontWeight.bold,
-                              fontSize: 18,
+                              fontSize: 14,
+                              font: ttf,
                             ),
                           ),
                         ],
@@ -309,9 +344,8 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
       );
 
       // Save PDF
-      final output = await getApplicationDocumentsDirectory();
-      final fileName =
-          "${output.path}/invoice_${widget.invoice['Invoice_Number']}.pdf";
+      // final output = await getApplicationDocumentsDirectory();
+      final fileName = "invoice_${widget.invoice['Invoice_Number']}.pdf";
       // await file.writeAsBytes(await pdf.save());
       String? outputPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Save Debts PDF',
@@ -319,6 +353,7 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
         type: FileType.custom,
         allowedExtensions: ['pdf'],
       );
+      debugPrint(outputPath);
 
       //   String? outputPath = await FilePicker.platform.saveFile(
       //   dialogTitle: 'Save Debts PDF',
@@ -332,8 +367,8 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
         // await file.writeAsBytes(await pdf.save());
         await Printing.sharePdf(
           bytes: await pdf.save(),
-          filename:
-              "${output.path}/invoice_${widget.invoice['Invoice_Number']}.pdf",
+          filename: fileName,
+          //file.absolute.path,
         );
         Get.snackbar(
           'Success',
@@ -347,6 +382,7 @@ class _InvoiceDetailViewState extends State<InvoiceDetailView> {
       //   onLayout: (PdfPageFormat format) async => pdf.save(),
       // );
     } catch (e) {
+      debugPrint('$e');
       Get.snackbar('error'.tr, 'Failed to generate PDF: $e');
       print('PDF Generation Error: $e');
     }
