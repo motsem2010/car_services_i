@@ -26,7 +26,7 @@ class VehiclesView extends StatelessWidget {
               ),
               SizedBox(width: 8),
               ElevatedButton.icon(
-                onPressed: controller.connectToDb,
+                onPressed: controller.connectToMYSQLDb,
                 icon: Icon(Icons.link),
                 label: Text('Connect DB'),
                 style: ElevatedButton.styleFrom(
