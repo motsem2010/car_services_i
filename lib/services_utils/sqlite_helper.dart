@@ -6,6 +6,7 @@ import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/expenses_extended_model.dart';
 import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/models/services_record.dart';
+import 'package:car_services_i/models/appointment_model.dart';
 import 'dart:convert'; // For JSON encoding/decoding
 
 class SqliteHelper {
@@ -35,7 +36,12 @@ class SqliteHelper {
     // final String path = 'C:\\cars_local.db';
     print('Database path: $path');
 
-    return await openDatabase(path, version: 1, onCreate: _onCreate);
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
+    );
   }
 
   static Future<void> _onCreate(Database db, int version) async {
@@ -136,10 +142,42 @@ class SqliteHelper {
       )
     ''');
 
+    // Create Appointments Table
+    await db.execute('''
+      CREATE TABLE Appointments (
+        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        Vehicle_ID INTEGER,
+        Appointment_Date TEXT,
+        Appointment_Time TEXT,
+        Notes TEXT,
+        Status TEXT
+      )
+    ''');
+
     print('Tables created successfully');
 
     // Insert some sample data for testing?
     // _insertSampleData(db);
+  }
+
+  static Future<void> _onUpgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS Appointments (
+          ID INTEGER PRIMARY KEY AUTOINCREMENT,
+          Vehicle_ID INTEGER,
+          Appointment_Date TEXT,
+          Appointment_Time TEXT,
+          Notes TEXT,
+          Status TEXT
+        )
+      ''');
+      print('Appointments table created during upgrade');
+    }
   }
 
   // Method to manually re-init or create if missing (helper for the user)
@@ -363,5 +401,51 @@ class SqliteHelper {
     // Also delete related service records
     await db.delete('ServiceRecords', where: 'Invoice_ID = ?', whereArgs: [id]);
     return await db.delete('Invoices', where: 'ID = ?', whereArgs: [id]);
+  }
+
+  // --- CRUD Operations for Appointments ---
+
+  static Future<int> insertAppointment(AppointmentModel appointment) async {
+    final db = await database;
+    final data = appointment.toJson();
+    data.remove('ID'); // let autoincrement handle it
+    return await db.insert('Appointments', data);
+  }
+
+  static Future<List<AppointmentModel>> getAppointments() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'Appointments',
+      orderBy: 'Appointment_Date ASC, Appointment_Time ASC',
+    );
+    return maps.map((e) => AppointmentModel.fromJson(e)).toList();
+  }
+
+  static Future<List<AppointmentModel>> getAppointmentsByVehicleId(
+    int vehicleId,
+  ) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'Appointments',
+      where: 'Vehicle_ID = ?',
+      whereArgs: [vehicleId],
+      orderBy: 'Appointment_Date ASC, Appointment_Time ASC',
+    );
+    return maps.map((e) => AppointmentModel.fromJson(e)).toList();
+  }
+
+  static Future<int> updateAppointment(AppointmentModel appointment) async {
+    final db = await database;
+    return await db.update(
+      'Appointments',
+      appointment.toJson(),
+      where: 'ID = ?',
+      whereArgs: [appointment.id],
+    );
+  }
+
+  static Future<int> deleteAppointment(int id) async {
+    final db = await database;
+    return await db.delete('Appointments', where: 'ID = ?', whereArgs: [id]);
   }
 }

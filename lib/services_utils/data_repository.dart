@@ -2,6 +2,7 @@ import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/expenses_extended_model.dart';
 import 'package:car_services_i/models/services_model.dart';
 import 'package:car_services_i/models/services_record.dart';
+import 'package:car_services_i/models/appointment_model.dart';
 import 'package:car_services_i/services_utils/excel_helper.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:get_storage/get_storage.dart';
@@ -119,5 +120,28 @@ class DataRepository {
   static Future<int> deleteInvoice(int id) async {
     if (isExcelMode) return await ExcelHelper.deleteInvoice(id);
     return await SqliteHelper.deleteInvoice(id);
+  }
+
+  // --- Appointments (SQLite only) ---
+  static Future<int> insertAppointment(AppointmentModel appointment) async {
+    return await SqliteHelper.insertAppointment(appointment);
+  }
+
+  static Future<List<AppointmentModel>> getAppointments() async {
+    return await SqliteHelper.getAppointments();
+  }
+
+  static Future<List<AppointmentModel>> getAppointmentsByVehicleId(
+    int vehicleId,
+  ) async {
+    return await SqliteHelper.getAppointmentsByVehicleId(vehicleId);
+  }
+
+  static Future<int> updateAppointment(AppointmentModel appointment) async {
+    return await SqliteHelper.updateAppointment(appointment);
+  }
+
+  static Future<int> deleteAppointment(int id) async {
+    return await SqliteHelper.deleteAppointment(id);
   }
 }

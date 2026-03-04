@@ -1,4 +1,5 @@
 import 'package:car_services_i/modules/main_dashboard/controllers/dashboard_controller.dart';
+import 'package:car_services_i/modules/main_dashboard/views/appointments_view.dart';
 import 'package:car_services_i/modules/main_dashboard/views/cars_view.dart';
 import 'package:car_services_i/modules/main_dashboard/views/debts_view.dart';
 import 'package:car_services_i/modules/main_dashboard/views/invoicing_view.dart';
@@ -44,6 +45,8 @@ class DashboardView extends GetView<DashboardController> {
                     return SqliteVehiclesView();
                   case 7:
                     return SettingsView();
+                  case 8:
+                    return AppointmentsView();
                   default:
                     return CarsView();
                 }
