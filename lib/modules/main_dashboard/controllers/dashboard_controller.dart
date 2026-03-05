@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:car_services_i/modules/login/bindings/login_binding.dart';
+import 'package:car_services_i/modules/login/views/login_view.dart';
 import 'package:flutter/material.dart';
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_model.dart';
@@ -130,6 +132,7 @@ class DashboardController extends GetxController {
       } else {
         selectedCar.value = null; // Clear if no cars
       }
+      // try {
     } catch (e) {
       print("Error loading cars from SQLite: $e");
     }
@@ -433,5 +436,9 @@ class DashboardController extends GetxController {
       Get.back();
       Get.snackbar('Error', 'Sync failed: $e');
     }
+  }
+
+  void logout() {
+    Get.offAll(() => LoginView(), binding: LoginBinding());
   }
 }

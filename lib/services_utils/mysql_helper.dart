@@ -9,12 +9,12 @@ import 'package:car_services_i/models/appointment_model.dart';
 /// Configure [host], [port], [user], [password], and [db] to match your server.
 class MySqlHelper {
   // ─── Connection Settings ──────────────────────────────────────────────────
-  static String host = '127.0.0.1';
+  static String host = 'sql12.freesqldatabase.com';
   static int port = 3306;
-  static String user = 'root';
-  static String password = '';
-  static String db = 'car_services';
-  static int connectionTimeout = 10; // seconds
+  static String user = 'sql12818497';
+  static String password = 'Ld6exlWjQh';
+  static String db = 'sql12818497';
+  static int connectionTimeout = 20; // seconds
 
   // ─── Singleton connection ─────────────────────────────────────────────────
   static MySqlConnection? _connection;
@@ -85,7 +85,7 @@ class MySqlHelper {
         Color VARCHAR(50),
         License_Plate_Number VARCHAR(50),
         VIN_Number VARCHAR(100),
-        Notes TEXT,
+        Notes VARCHAR(100),
         Purchase_Date VARCHAR(50),
         Purchase_Price DOUBLE,
         Purchase_Mileage INT,
@@ -98,7 +98,7 @@ class MySqlHelper {
         Insurance_Company VARCHAR(200),
         Odometer_Reading INT,
         Status VARCHAR(50),
-        Image_Path TEXT,
+        Image_Path VARCHAR(100),
         Time_Text VARCHAR(100),
         Manufacturing_Year VARCHAR(20),
         Engine_Type VARCHAR(50),

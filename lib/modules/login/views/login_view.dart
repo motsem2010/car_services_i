@@ -256,6 +256,21 @@ class LoginView extends GetView<LoginController> {
                           Expanded(
                             child: RadioListTile<String>(
                               title: const Text(
+                                'Live',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                              value: 'live',
+                              groupValue: controller.dataSourceMode.value,
+                              onChanged: (value) =>
+                                  controller.onChangeDataSource('live'),
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              activeColor: Colors.red,
+                            ),
+                          ),
+                          Expanded(
+                            child: RadioListTile<String>(
+                              title: const Text(
                                 'Excel',
                                 style: TextStyle(fontSize: 14),
                               ),

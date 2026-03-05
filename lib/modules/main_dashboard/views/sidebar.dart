@@ -197,6 +197,12 @@ class Sidebar extends GetView<DashboardController> {
                     ),
                   ],
                 ),
+                Spacer(),
+                IconButton(
+                  icon: Icon(Icons.logout, color: Colors.red.shade400),
+                  onPressed: () => controller.logout(),
+                  tooltip: 'logout'.tr,
+                ),
               ],
             ),
           ),
