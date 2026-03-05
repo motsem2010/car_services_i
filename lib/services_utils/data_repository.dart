@@ -6,6 +6,7 @@ import 'package:car_services_i/models/appointment_model.dart';
 import 'package:car_services_i/services_utils/excel_helper.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:car_services_i/services_utils/mysql_helper.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
 class DataRepository {
@@ -23,6 +24,7 @@ class DataRepository {
   }
 
   static Future<List<VehicleModel>> getVehicles() async {
+    debugPrint('Datbase MOde:' + _storage.read(_keyDataSource).toString());
     if (isLiveMode) return await MySqlHelper.getVehicles();
     if (isExcelMode) return await ExcelHelper.getVehicles();
     return await SqliteHelper.getVehicles();

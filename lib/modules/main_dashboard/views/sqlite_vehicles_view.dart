@@ -44,6 +44,26 @@ class SqliteVehiclesView extends StatelessWidget {
                   ),
                   SizedBox(width: 8),
                   ElevatedButton.icon(
+                    onPressed: controller.addMockDataLive,
+                    icon: Icon(Icons.cloud_upload),
+                    label: Text('Live: Add 2 Cars'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red.shade600,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: controller.addMockServicesLive,
+                    icon: Icon(Icons.cloud_upload),
+                    label: Text('Live: Add 2 Services'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.purple.shade600,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  ElevatedButton.icon(
                     onPressed: controller.loadVehicles,
                     icon: Icon(Icons.refresh),
                     label: Text('Refresh'),

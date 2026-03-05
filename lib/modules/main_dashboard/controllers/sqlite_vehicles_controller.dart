@@ -1,5 +1,6 @@
 import 'package:car_services_i/models/vehicle_model.dart';
 import 'package:car_services_i/models/services_model.dart';
+import 'package:car_services_i/services_utils/mysql_helper.dart';
 import 'package:car_services_i/services_utils/sqlite_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -210,6 +211,151 @@ class SqliteVehiclesController extends GetxController {
       Get.snackbar(
         'Error',
         'Failed to add mock services: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> addMockDataLive() async {
+    isLoading.value = true;
+    try {
+      final mockCars = [
+        VehicleModel(
+          make: 'Mercedes-Benz',
+          model: 'C-Class',
+          year: 2023,
+          color: 'Silver',
+          licensePlateNumber: 'LIVE-111',
+          vinNumber: 'VIN8888888888',
+          notes: 'Added via Live connection',
+          purchaseDate: DateTime(2023, 5, 10),
+          purchasePrice: 45000.0,
+          purchaseMileage: 1000,
+          soldDate: null,
+          soldPrice: null,
+          soldMileage: null,
+          ownerName: 'Diana Prince',
+          ownerEmail: 'diana@example.com',
+          ownerPhone: '+962-79-1112233',
+          insuranceCompany: 'Premium Insurance',
+          odometerReading: 1500,
+          status: 'Active',
+          imagePath: '',
+          timeText: '1 year',
+          manufacturingYear: '2023',
+          engineType: 'Petrol',
+          lastServiceDate: '2023-11-01',
+        ),
+        VehicleModel(
+          make: 'BMW',
+          model: 'X5',
+          year: 2022,
+          color: 'Black',
+          licensePlateNumber: 'LIVE-222',
+          vinNumber: 'VIN9999999999',
+          notes: 'Added via Live connection',
+          purchaseDate: DateTime(2022, 8, 20),
+          purchasePrice: 55000.0,
+          purchaseMileage: 5000,
+          soldDate: null,
+          soldPrice: null,
+          soldMileage: null,
+          ownerName: 'Bruce Wayne',
+          ownerEmail: 'bruce@example.com',
+          ownerPhone: '+962-78-4445566',
+          insuranceCompany: 'Gotham Insurance',
+          odometerReading: 12000,
+          status: 'Active',
+          imagePath: '',
+          timeText: '2 years',
+          manufacturingYear: '2022',
+          engineType: 'Hybrid',
+          lastServiceDate: '2024-02-15',
+        ),
+      ];
+
+      for (var car in mockCars) {
+        await MySqlHelper.insertVehicle(car);
+      }
+
+      Get.snackbar(
+        'Success',
+        'Added 2 mock cars to Live MySQL DB',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.withOpacity(0.1),
+        colorText: Colors.green,
+      );
+
+      // Reload vehicles if in live mode, else just notify
+      // Not calling loadVehicles() here because this view specifically shows SQLite, but we can if configured.
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to add mock data to Live DB: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.1),
+        colorText: Colors.red,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> addMockServicesLive() async {
+    isLoading.value = true;
+    try {
+      final mockServices = [
+        Service(
+          id: 0,
+          nameEn: 'Battery Replacement',
+          nameAr: 'تغيير البطارية',
+          imagePath: '',
+          category: 'Electrical',
+          subServices: [
+            SubService(name: 'Battery Test', included: true),
+            SubService(name: 'New Battery Installation', included: true),
+            SubService(name: 'Alternator Check', included: false),
+          ],
+          price: 90.0,
+          location: 'Live Workshop',
+          isActive: true,
+        ),
+        Service(
+          id: 0,
+          nameEn: 'AC Recharge',
+          nameAr: 'شحن المكيف',
+          imagePath: '',
+          category: 'Comfort',
+          subServices: [
+            SubService(name: 'Freon Refill', included: true),
+            SubService(name: 'Leak Test', included: true),
+            SubService(name: 'Cabin Filter Change', included: false),
+          ],
+          price: 60.0,
+          location: 'Live Workshop',
+          isActive: true,
+        ),
+      ];
+
+      for (var service in mockServices) {
+        await MySqlHelper.insertService(service);
+      }
+
+      Get.snackbar(
+        'Success',
+        'Added 2 mock services to Live MySQL DB',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green.withOpacity(0.1),
+        colorText: Colors.green,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to add mock services to Live DB: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.withOpacity(0.1),
         colorText: Colors.red,
